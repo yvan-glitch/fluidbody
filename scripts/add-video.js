@@ -104,7 +104,7 @@ if (missing.length) {
   process.exit(1);
 }
 
-const VALID_PILIERS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10'];
+const VALID_PILIERS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11'];
 if (!VALID_PILIERS.includes(opts.pilier)) {
   console.error(`✖ Pilier invalide: ${opts.pilier}. Doit être un de: ${VALID_PILIERS.join(', ')}`);
   process.exit(1);

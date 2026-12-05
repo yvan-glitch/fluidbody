@@ -107,7 +107,7 @@ export const T = {
     err_google_token_missing: 'Google : identity token manquant.',
     paywall_terms_link: 'Conditions d\'utilisation',
     pilier_education_medical_footer: 'Ces informations sont éducatives et ne remplacent pas un avis médical.',
-    piliers: ['Épaules', 'Dos', 'Mobilité', 'Posture', 'Eldoa', 'Golf', 'Mat Pilates', 'Office', 'Ménopause', 'Wall Pilates'],
+    piliers: ['Épaules', 'Dos', 'Mobilité', 'Posture', 'Eldoa', 'Golf', 'Mat Pilates', 'Office', 'Ménopause', 'Wall Pilates', 'Chair Pilates'],
     piliers_desc: [
       'Mobilise et soulage les épaules tendues',
       'Décompresse et renforce ta colonne',
@@ -119,6 +119,7 @@ export const T = {
       'Routines courtes au bureau',
       'Pour traverser cette étape avec douceur et conscience corporelle.',
       'Le mur comme appui et comme repère : force et mobilité',
+      'Une chaise suffit : posture, équilibre et force',
     ],
     bilan_intro: 'Dis-nous où tu ressens des tensions pour personnaliser ton programme',
     bilan_program_title: 'Ton programme personnalisé',
@@ -139,7 +140,7 @@ export const T = {
     seance_done: 'Séance terminée',
     biblio_titre: 'Bibliothèque',
     biblio_sub: 'Comprendre pour mieux ressentir',
-    tab_piliers: 'Les 9 piliers',
+    tab_piliers: 'Les 10 piliers',
     tab_methode: 'La méthode',
     tab_pour_vous: 'Pour toi',
     tab_explorer: 'Explorer',
@@ -444,7 +445,7 @@ export const T = {
     paywall_founder_hero_title: 'Rejoins les fondateurs FluidBody+',
     paywall_founder_hero_sub: 'Le Pilates conscient de Sabrina, sur tous tes écrans. Tarif fondateur pour les premiers membres.',
     paywall_founder_bullets: [
-      '9 piliers de Pilates conscient : Mat, Mobilité, Posture, Golf, Wall Pilates, Épaules, Dos, Office, Ménopause',
+      '10 piliers de Pilates conscient : Mat, Mobilité, Posture, Golf, Wall Pilates, Chair Pilates, Épaules, Dos, Office, Ménopause',
       'iPhone et Apple TV inclus dans un seul abonnement',
       'Guidé par Sabrina, 30 ans de pratique à Espace Pilates Suisse',
       'Vidéos sous-titrées en français et anglais au lancement',
@@ -874,7 +875,7 @@ export const T = {
     err_google_token_missing: 'Google: missing identity token.',
     paywall_terms_link: 'Terms of Service',
     pilier_education_medical_footer: 'This information is educational and does not replace medical advice.',
-    piliers: ['Shoulders', 'Back', 'Mobility', 'Posture', 'Eldoa', 'Golf', 'Mat Pilates', 'Office', 'Menopause', 'Wall Pilates'],
+    piliers: ['Shoulders', 'Back', 'Mobility', 'Posture', 'Eldoa', 'Golf', 'Mat Pilates', 'Office', 'Menopause', 'Wall Pilates', 'Chair Pilates'],
     piliers_desc: [
       'Mobilize and release tense shoulders',
       'Decompress and strengthen your spine',
@@ -886,6 +887,7 @@ export const T = {
       'Short office routines',
       'Move through this stage with care and body awareness.',
       'The wall as support and guide: strength and mobility',
+      'A chair is all you need: posture, balance and strength',
     ],
     bilan_intro: 'Tell us where you feel tension to personalize your program',
     bilan_program_title: 'Your personalized program',
@@ -906,7 +908,7 @@ export const T = {
     seance_done: 'Session complete',
     biblio_titre: 'Library',
     biblio_sub: 'Understand to feel better',
-    tab_piliers: 'The 9 pillars',
+    tab_piliers: 'The 10 pillars',
     tab_methode: 'The method',
     tab_pour_vous: 'For You',
     tab_explorer: 'Explore',
@@ -1209,7 +1211,7 @@ export const T = {
     paywall_founder_hero_title: 'Join the FluidBody+ founders',
     paywall_founder_hero_sub: "Sabrina's conscious Pilates, on every screen. Founder pricing for the first members.",
     paywall_founder_bullets: [
-      '9 pillars of conscious Pilates: Mat, Mobility, Posture, Golf, Wall Pilates, Shoulders, Back, Office, Menopause',
+      '10 pillars of conscious Pilates: Mat, Mobility, Posture, Golf, Wall Pilates, Chair Pilates, Shoulders, Back, Office, Menopause',
       'iPhone and Apple TV included in a single subscription',
       'Guided by Sabrina, 30 years of practice at Espace Pilates Suisse',
       'Videos with French and English subtitles at launch',
@@ -1584,6 +1586,12 @@ export const SEANCES_FR = {
   // en 3 paliers de 5 (Préparer 0-4, Exécuter 5-9, Évoluer 10-14). Travail au mur
   // et au sol, softball sur 3 séances (index 1, 3, 6). Vidéos à tourner.
   p10: [['Échauffement au mur', '10 min', 'Préparer'], ['Softball · Libérer le dos', '15 min', 'Préparer'], ['Colonne au mur · Déroulé', '20 min', 'Préparer'], ['Latéral au mur · Softball', '18 min', 'Préparer'], ['Jambes au mur · Élongation', '20 min', 'Préparer'], ['Quadriceps · Chaise au mur', '25 min', 'Exécuter'], ['Softball · Colonne et centre', '25 min', 'Exécuter'], ['Une jambe au mur · Force', '28 min', 'Exécuter'], ['Colonne segmentée au mur', '25 min', 'Exécuter'], ['Latéral · Force', '28 min', 'Exécuter'], ['Genoux & quadriceps forts', '30 min', 'Évoluer'], ['Mobilité complète de la colonne', '32 min', 'Évoluer'], ['Chaîne postérieure au mur', '35 min', 'Évoluer'], ['Circuit corps entier', '40 min', 'Évoluer'], ['Fluid Flow au mur', '45 min', 'Évoluer']],
+  // p11 — Chair Pilates (05.12.2026) : plan de Sabrina du 04.12.2026, 15 séances
+  // en 3 paliers de 5 (Préparer 0-4, Exécuter 5-9, Évoluer 10-14). Chaise normale,
+  // balle souple, élastique, petits poids. Matériel par séance (index) : balle 2,
+  // 7 ; petits poids 5, 10 ; élastique 6 ; élastique + balle 8, 12 ; élastique +
+  // petits poids 9, 11 ; tout le matériel 13, 14. Vidéos à tourner.
+  p11: [['Échauffement assis', '10 min', 'Préparer'], ['Posture & colonne assise', '18 min', 'Préparer'], ['Balle · Centre assis', '18 min', 'Préparer'], ['Équilibre avec appui', '15 min', 'Préparer'], ['Étirements à la chaise', '20 min', 'Préparer'], ['Bras & épaules', '25 min', 'Exécuter'], ['Dos fort', '25 min', 'Exécuter'], ['Abdominaux sur chaise', '25 min', 'Exécuter'], ['Quadriceps · Assis-debout', '25 min', 'Exécuter'], ['Posture complète', '28 min', 'Exécuter'], ['Équilibre & force debout', '30 min', 'Évoluer'], ['Bras, dos & centre', '32 min', 'Évoluer'], ['Jambes fortes', '35 min', 'Évoluer'], ['Circuit chaise', '40 min', 'Évoluer'], ['Fluid Flow sur chaise', '45 min', 'Évoluer']],
 };
 
 export const SEANCES_EN = {
@@ -1597,6 +1605,7 @@ export const SEANCES_EN = {
   p8: [['Why the office tires your body', '5 min', 'Comprendre'], ['Neck & screens: the real danger', '5 min', 'Comprendre'], ['Sitting all day: consequences', '6 min', 'Comprendre'], ['Feel your seated tensions', '5 min', 'Ressentir'], ['Body scan on a chair', '7 min', 'Ressentir'], ['Seated neck stretches', '5 min', 'Préparer'], ['Wrists & forearms: keyboard', '6 min', 'Préparer'], ['Shoulders at desk: release', '7 min', 'Préparer'], ['Seated back: decompress', '8 min', 'Préparer'], ['Seated hips: unlock', '7 min', 'Préparer'], ['Anti-stress desk breathing', '5 min', 'Exécuter'], ['Thoracic rotation on chair', '6 min', 'Exécuter'], ['Active micro-break: 3 min', '3 min', 'Exécuter'], ['Seated postural strengthening', '8 min', 'Exécuter'], ['Express desk circuit', '10 min', 'Exécuter'], ['Full active break I', '8 min', 'Évoluer'], ['Full active break II', '10 min', 'Évoluer'], ['Anti-fatigue screen & neck', '7 min', 'Évoluer'], ['Morning office routine', '8 min', 'Évoluer'], ['Pain-free workday: protocol', '10 min', 'Évoluer']],
   p9: [['Menopause explained', '6 min', 'Comprendre'], ['Why Pilates matters now', '7 min', 'Comprendre'], ['Bone density, your priority', '8 min', 'Comprendre'], ['Your pelvic floor, with awareness', '9 min', 'Ressentir'], ['Breathe to ease hot flashes', '8 min', 'Ressentir'], ['Hormonal awakening', '10 min', 'Exécuter', true], ['Pelvic floor basics', '18 min', 'Exécuter'], ['Strong bones', '20 min', 'Exécuter'], ['Easing hot flashes', '15 min', 'Exécuter'], ['Restorative sleep', '17 min', 'Exécuter'], ['Complete strengthening', '25 min', 'Évoluer', true], ['Integrated pelvic floor', '25 min', 'Évoluer'], ['Energy & vitality', '28 min', 'Évoluer', true], ['Joint mobility', '22 min', 'Évoluer'], ['30-day program', '30 min', 'Évoluer']],
   p10: [['Wall warm-up', '10 min', 'Préparer'], ['Softball · Release the back', '15 min', 'Préparer'], ['Spine at the wall · Roll-down', '20 min', 'Préparer'], ['Side body at the wall · Softball', '18 min', 'Préparer'], ['Legs up the wall · Lengthening', '20 min', 'Préparer'], ['Quadriceps · Wall sit', '25 min', 'Exécuter'], ['Softball · Spine and core', '25 min', 'Exécuter'], ['One leg at the wall · Strength', '28 min', 'Exécuter'], ['Segmented spine at the wall', '25 min', 'Exécuter'], ['Side body · Strength', '28 min', 'Exécuter'], ['Strong knees & quadriceps', '30 min', 'Évoluer'], ['Full spine mobility', '32 min', 'Évoluer'], ['Posterior chain at the wall', '35 min', 'Évoluer'], ['Full-body circuit', '40 min', 'Évoluer'], ['Fluid Flow at the wall', '45 min', 'Évoluer']],
+  p11: [['Seated warm-up', '10 min', 'Préparer'], ['Posture & seated spine', '18 min', 'Préparer'], ['Ball · Seated core', '18 min', 'Préparer'], ['Balance with support', '15 min', 'Préparer'], ['Chair stretches', '20 min', 'Préparer'], ['Arms & shoulders', '25 min', 'Exécuter'], ['Strong back', '25 min', 'Exécuter'], ['Abs on the chair', '25 min', 'Exécuter'], ['Quadriceps · Sit to stand', '25 min', 'Exécuter'], ['Complete posture', '28 min', 'Exécuter'], ['Balance & standing strength', '30 min', 'Évoluer'], ['Arms, back & core', '32 min', 'Évoluer'], ['Strong legs', '35 min', 'Évoluer'], ['Chair circuit', '40 min', 'Évoluer'], ['Fluid Flow on the chair', '45 min', 'Évoluer']],
 };
 
 export const PILIERS_BASE = [
@@ -1609,6 +1618,7 @@ export const PILIERS_BASE = [
   // tournée. Ses séances restent dans SEANCES_* et sa clé n'est PAS réutilisée
   // (règle : ne jamais renuméroter). Wall Pilates (p10) prend sa place.
   { key: 'p10', color: 'rgba(55,130,255,1)', bg: 'rgba(55,130,255,0.44)' },
+  { key: 'p11', color: 'rgba(235,185,60,1)', bg: 'rgba(235,185,60,0.42)' },
   { key: 'p1', color: 'rgba(0,170,110,1)', bg: 'rgba(0,170,110,0.40)' },
   { key: 'p2', color: 'rgba(255,155,0,1)', bg: 'rgba(255,155,0,0.42)' },
   { key: 'p8', color: 'rgba(0,206,209,1)', bg: 'rgba(0,206,209,0.40)' },
@@ -1715,6 +1725,8 @@ export const PILIER_IMAGES = {
   // p10 Wall Pilates : PROVISOIRE, photo de Sabrina en attendant une vraie
   // photo au mur (à fournir après le tournage).
   p10: require("../../assets/coach/sabrina_4.jpg"),
+  // p11 Chair Pilates : PROVISOIRE aussi, en attendant une photo à la chaise.
+  p11: require("../../assets/coach/sabrina_10.jpg"),
   sdj: require("../../assets/piliers/seance_du_jour.jpg"),
 };
 
@@ -1741,6 +1753,7 @@ export const PILIER_IMAGE_VARIANTS = {
   // tvImagePool (grandes cards TV).
   p9: [PILIER_IMAGES.p9, require("../../assets/coach/sabrina_1.jpg"), require("../../assets/coach/sabrina_12.jpg")],
   p10: [PILIER_IMAGES.p10, require("../../assets/coach/sabrina_13.jpg"), require("../../assets/coach/sabrina_5.jpg")],
+  p11: [PILIER_IMAGES.p11, require("../../assets/coach/sabrina_3.jpg"), require("../../assets/coach/sabrina_11.jpg")],
 };
 
 export function getSeanceImage(pilierKey, idx) {

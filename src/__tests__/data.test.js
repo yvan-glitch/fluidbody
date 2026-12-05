@@ -20,11 +20,11 @@ describe('T — traductions', () => {
     expect(T.en.lang).toBe('en');
   });
 
-  test('chaque langue a 4 tabs et 10 labels de piliers (p1–p10)', () => {
+  test('chaque langue a 4 tabs et 11 labels de piliers (p1–p11)', () => {
     for (const lang of Object.keys(T)) {
       expect(T[lang].tabs).toHaveLength(4);
-      // PILIER_LABEL_IDX va jusqu'à l'index 9 → il faut 10 labels
-      expect(T[lang].piliers.length).toBeGreaterThanOrEqual(10);
+      // PILIER_LABEL_IDX va jusqu'à l'index 10 → il faut 11 labels
+      expect(T[lang].piliers.length).toBeGreaterThanOrEqual(11);
     }
   });
 });
