@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { createChromeScrollHandler } from '../utils/chromeScroll';
 import {
   View, Text, TouchableOpacity, TextInput, ScrollView,
-  Dimensions, StyleSheet, Animated, Easing,
+  useWindowDimensions, StyleSheet, Animated, Easing,
 } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -24,12 +24,13 @@ import { Icon } from '../components/Icons';
 // écran "Résumé" reste centré sur la progression FluidBody : méduse,
 // carte corporelle par pilier, séances complétées, streak séances.
 
-const { width: SW } = Dimensions.get('window');
 
 // ══════════════════════════════════
 // CALENDRIER HEATMAP + RECOMMANDATION
 // ══════════════════════════════════
 function ActivityCalendar({ lang }) {
+  // iPhone Duo : largeur en direct, plafonnée pour garder des cases raisonnables.
+  const SW = Math.min(useWindowDimensions().width, 560);
   const [history, setHistory] = useState({});
   useEffect(function() {
     AsyncStorage.getItem('fluid_activity_calendar').then(function(raw) {

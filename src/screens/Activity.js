@@ -20,7 +20,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createChromeScrollHandler } from '../utils/chromeScroll';
-import { View, Text, ScrollView, Pressable, Animated, Easing, RefreshControl, Dimensions, StyleSheet, Modal, TextInput, Platform } from 'react-native';
+import { View, Text, ScrollView, Pressable, Animated, Easing, RefreshControl, useWindowDimensions, StyleSheet, Modal, TextInput, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Polyline } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -39,7 +39,7 @@ import { ACHIEVEMENTS, getUnlockedSync, subscribe as subscribeAchievements, prim
 import { Icon } from '../components/Icons';
 import { useEffortPromo, EffortPromoBanner, EffortPromoWalkthrough } from '../components/EffortPromo';
 
-const { width: SW } = Dimensions.get('window');
+// iPhone Duo (05.12.2026) : largeur lue en direct dans les composants.
 
 const DEFAULT_GOALS = { move: 350, exercise: 30, stand: 12 };
 
@@ -144,7 +144,7 @@ function MetricRow({ icon, label, value, sub, color }) {
 
 // ───────── Sparkline ─────────
 function Sparkline({ data, color, max, height = 36 }) {
-  const width = SW - 80;
+  const width = Math.min(useWindowDimensions().width, 560) - 80;
   const n = data.length;
   if (n < 2) return <View style={{ width, height }} />;
   const ceil = Math.max(max, 1, ...data);
@@ -280,6 +280,7 @@ function GoalEditorSheet({ visible, goals, onClose, onSave, tr, colors }) {
 
 // ───────── Main screen ─────────
 export default function ActivityScreen({ lang, supabase, supaUser, done }) {
+  const SW = useWindowDimensions().width;
   const tr = T[lang] || T.fr;
   // chromeScroll : masque la barre d'onglets au scroll vers le bas.
   const onChromeScroll = useRef(createChromeScrollHandler()).current;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, ScrollView, Modal, Alert, Dimensions, Linking, StyleSheet, Animated, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, ScrollView, Modal, Alert, useWindowDimensions, Linking, StyleSheet, Animated, TouchableOpacity, Platform } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedPlus from './AnimatedPlus';
@@ -23,7 +23,6 @@ import { IS_TV, tvFocusProps, TV_FOCUS_RING } from '../utils/platformTV';
 import { breadcrumb } from '../utils/breadcrumb';
 import { AquaticBackground } from './tv';
 
-const { width: SW, height: SH } = Dimensions.get('window');
 
 const PRODUCT_IDS = {
   monthly: 'com.fluidbody.app.premium.monthly',
@@ -243,6 +242,8 @@ function TVPaywallFallback({ onClose, onRefresh, lang }) {
 }
 
 export default function PaywallModal({ visible, onClose, lang, packagesByProductId, loadingPrices, disabled, onBuyMonthly, onBuyYearly, onRestore, freeDaysAvailable, isSubscriber, onTvRefreshSubscriber }) {
+  // iPhone Duo : dimensions en direct (pliage, rotation, Split View).
+  const { width: SW, height: SH } = useWindowDimensions();
   // FIX rules-of-hooks (2026-07-23) : hooks avant tout early-return.
   const theme = useTheme().theme;
   const [selected, setSelected] = useState('yearly');

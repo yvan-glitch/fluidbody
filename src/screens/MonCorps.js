@@ -101,6 +101,7 @@ const PROG_IMAGES = {
    // signature hero
   // backdrop "monde"
 
+import useLayout from '../hooks/useLayout';
 const { width: SW, height: SH } = Dimensions.get('window');
 const IS_IPAD = SW >= 768;
 // Écrans ≤ 410 pt (iPhone 13/14/15/16 non-Max) : pas la place pour
@@ -1053,6 +1054,19 @@ const PILIER_LABEL_IDX = { p1: 0, p2: 1, p3: 2, p4: 3, p5: 4, p6: 5, p7: 6, p8: 
 
 
 function MonCorps({ prenom, done, toggleDone, lang, tensionIdxs, onTensionChange, streak, isSubscriber, onActivateSubscription, onTryFreeSession, saveHealthKitWorkout, supabase, supaUser, onOpenProfile }) {
+  // iPhone Duo (05.12.2026) : ces valeurs masquent les constantes figées du
+  // module et suivent la fenêtre EN DIRECT (pliage, rotation, Split View).
+  // Dès 600 pt de large (écran interne du Duo, iPad), on passe à la colonne
+  // centrée « grand écran » déjà utilisée sur iPad. La largeur utile exclut
+  // le rail de navigation quand il est affiché à gauche.
+  const _lay = useLayout();
+  const SW = _lay.contentWidth;
+  const SH = _lay.height;
+  const IS_IPAD = SW >= 600;
+  const HEADER_COMPACT = !IS_IPAD && SW < 410;
+  const CW = IS_IPAD ? Math.min(SW, CONTENT_MAX_W) : SW;
+  const RW = IS_IPAD ? CW / 390 : 1;
+  const ipadH = function (h) { return IS_IPAD ? Math.round(h * RW) : h; };
   const tr = T[lang] || T["fr"];
   // Précharge le cache favoris : cœurs visibles (Bibliothèque TV, badges
   // iPhone) + rangée "Mes favoris" (TV + iPhone Pour vous).
