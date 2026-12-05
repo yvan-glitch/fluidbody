@@ -1587,16 +1587,8 @@ function MonCorps({ prenom, done, toggleDone, lang, tensionIdxs, onTensionChange
             pad=0 : le contentContainer a déjà paddingHorizontal 16. */}
         {/* Vidéo « Le matériel » (14.11.2026) : en tête de Pour toi tant
             qu'elle n'a pas été ouverte, toujours en tête d'Explorer. */}
-        {!IS_TV && (mcTab === 'pour_vous' || mcTab === 'explorer') ? (
-          <MaterielCard lang={lang} hideWhenSeen={mcTab === 'pour_vous'} height={ipadH(120)} />
-        ) : null}
-        {mcTab === 'pour_vous' && !IS_TV && !DUO_TWO_COL && effortPromo.visible ? (
-          <EffortPromoBanner
-            lang={lang}
-            pad={0}
-            onOpen={function() { setShowEffortWalkthrough(true); }}
-            onDismiss={function() { effortPromo.dismiss(); }}
-          />
+        {!IS_TV && mcTab === 'explorer' ? (
+          <MaterielCard lang={lang} hideWhenSeen={false} height={ipadH(120)} />
         ) : null}
         {/* Active algorithmic program banner. Visible across all MonCorps
             tabs so the user always sees their journey. Tap → MyPrograms. */}
@@ -1810,15 +1802,6 @@ function MonCorps({ prenom, done, toggleDone, lang, tensionIdxs, onTensionChange
                   <Text style={{ fontSize: 14, color: '#AEEF4D', fontWeight: '300', marginLeft: 2 }}>{'›'}</Text>
                 </TouchableOpacity>
               ) : null}
-              <Text style={{ fontSize: 13, fontWeight: '500', fontStyle: 'italic', color: 'rgba(255,255,255,0.55)', letterSpacing: 0.1, marginBottom: 14, paddingHorizontal: 4 }}>« {getDailyQuote()} »  <Text style={{ color: '#AEEF4D', fontWeight: '700', fontStyle: 'normal' }}>Sabrina</Text></Text>
-              <ReprendreCard
-                piliers={piliers}
-                seancesByKey={seancesByKey}
-                lang={lang}
-                refreshKey={openPilier ? 'ouvert' : 'ferme'}
-                onOpen={function(pil, idx) { setOpenInitialIdx(idx); setOpenPilier(pil); }}
-              />
-              {isCatalogAdminMode() ? <PlanTournage piliers={piliers} seancesByKey={getSeances('fr')} /> : null}
               {/* Phase 2 (07.10.2026) : carte « Ta séance du jour » +
                   ajustement léger (Fatiguée / Une gêne). Séance prévue =
                   prochaine séance du programme actif, sinon séance du jour. */}
@@ -1855,6 +1838,28 @@ function MonCorps({ prenom, done, toggleDone, lang, tensionIdxs, onTensionChange
                   />
                 );
               })()}
+              {/* Épuré (05.12.2026) : la séance du jour passe en premier. Citation,
+                  reprise, vidéo matériel et promo viennent ensuite. */}
+              <Text style={{ fontSize: 13, fontWeight: '500', fontStyle: 'italic', color: 'rgba(255,255,255,0.55)', letterSpacing: 0.1, marginBottom: 14, paddingHorizontal: 4 }}>« {getDailyQuote()} »  <Text style={{ color: '#AEEF4D', fontWeight: '700', fontStyle: 'normal' }}>Sabrina</Text></Text>
+              <ReprendreCard
+                piliers={piliers}
+                seancesByKey={seancesByKey}
+                lang={lang}
+                refreshKey={openPilier ? 'ouvert' : 'ferme'}
+                onOpen={function(pil, idx) { setOpenInitialIdx(idx); setOpenPilier(pil); }}
+              />
+              {isCatalogAdminMode() ? <PlanTournage piliers={piliers} seancesByKey={getSeances('fr')} /> : null}
+              <MaterielCard lang={lang} hideWhenSeen height={96} />
+              {!DUO_TWO_COL && effortPromo.visible ? (
+                <View style={{ marginBottom: 16 }}>
+          <EffortPromoBanner
+            lang={lang}
+            pad={0}
+            onOpen={function() { setShowEffortWalkthrough(true); }}
+            onDismiss={function() { effortPromo.dismiss(); }}
+          />
+                </View>
+              ) : null}
               {/* Défi 7 jours « Libère ton dos » — n'apparaît que quand
                   CHALLENGE_7J.enabled est true (vidéos en ligne). */}
               {challengeLive ? (function() {

@@ -90,7 +90,7 @@ export default function MaterielCard({ lang, hideWhenSeen, height }) {
         activeOpacity={0.9}
         accessibilityRole="button"
         accessibilityLabel={(tr.materiel_tag || '') + ', ' + title + ', ' + (tr.materiel_sub || '')}
-        style={{ marginBottom: 16, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: '#AEEF4D', backgroundColor: 'rgba(0,26,46,0.9)' }}
+        style={{ marginBottom: 16, borderRadius: 22, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.08)' }}
       >
         <View style={{ height: height || 120 }}>
           {thumb ? (
