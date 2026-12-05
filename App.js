@@ -1,7 +1,7 @@
 import 'react-native-url-polyfill/auto';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Text, StyleSheet, Animated, Easing, View, TouchableOpacity, Pressable, ScrollView, TextInput, Dimensions, Alert, Modal, Platform, AppState, KeyboardAvoidingView, PanResponder } from 'react-native';
+import { Text, StyleSheet, Animated, Easing, View, TouchableOpacity, Pressable, ScrollView, TextInput, Dimensions, Alert, Modal, Platform, AppState, KeyboardAvoidingView, PanResponder, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import LiquidGlass from './src/components/LiquidGlass';
 import { Image as ExpoImage } from 'expo-image';
@@ -990,6 +990,22 @@ function AuthScreen({ onSkip, onSuccess, lang = 'fr', prenomHint = '', langForPr
 // ONBOARDING
 // ══════════════════════════════════
 function OnboardingScreen({ onDone, initialLang, onSwitchToSignIn }) {
+  // iPhone Duo (05.12.2026) : sur l'écran externe (plus court), le logo fixe à
+  // top 128 chevauchait le formulaire. Le logo se place maintenant dans
+  // l'espace réellement libre au-dessus du formulaire (mesuré), et tout
+  // respecte les marges de sécurité (barre d'état latérale du Duo).
+  const _authWin = useWindowDimensions();
+  const _authIns = useSafeAreaInsets();
+  const [_authFormH, _setAuthFormH] = useState(0);
+  const _authSpace = _authWin.height - _authFormH;
+  const _authLogoTop = Math.max(_authIns.top + 6, Math.min(128, (_authSpace - 110) / 2));
+  const _authShowTagline = _authFormH === 0 || _authSpace - _authLogoTop >= 104;
+  const _authSidePad = Math.max(_authIns.left, _authIns.right);
+  // Grand écran (Duo déplié, iPad) : formulaire plafonné à 480 pt et centré,
+  // au lieu de boutons étirés sur toute la largeur.
+  const _authFormPad = Math.max(0, (_authWin.width - 480) / 2);
+  // Ligne « PILATES & More » : réduite si la largeur libre est insuffisante.
+  const _authTagScale = Math.min(1, (_authWin.width - 2 * _authSidePad - 32) / 360);
   const [lang] = useState(() => initialLang ?? getAppLangFromLocale());
   const tr = T[lang] || T.fr;
   const isFr = (lang || 'fr').toLowerCase().indexOf('fr') === 0;
@@ -1199,11 +1215,11 @@ function OnboardingScreen({ onDone, initialLang, onSwitchToSignIn }) {
       <LinearGradient colors={['#000a1a', '#001a2e', '#003a55', '#006d85', '#00a5b8', '#00c8d4']} locations={[0, 0.18, 0.4, 0.6, 0.82, 1]} style={StyleSheet.absoluteFill} />
       <LivingBackground />
       {BULLES_ONBOARDING.map((b, i) => <Bulle key={`ob-${i}`} {...b} />)}
-      <View style={{ position: 'absolute', top: 298, left: 0, right: 0, alignItems: 'center', opacity: 0.9, zIndex: 0 }} pointerEvents="none">
+      <View style={{ position: 'absolute', top: _authLogoTop + 170, left: 0, right: 0, alignItems: 'center', opacity: 0.9, zIndex: 0 }} pointerEvents="none">
         <Meduse />
       </View>
-      <View style={{ position: 'absolute', top: 128, left: 0, right: 0, zIndex: 20, alignItems: 'center', paddingHorizontal: 8, pointerEvents: 'none' }}>
-        <View style={{ width: '100%', maxWidth: SW - 16, alignItems: 'center' }}>
+      <View style={{ position: 'absolute', top: _authLogoTop, left: _authSidePad, right: _authSidePad, zIndex: 20, alignItems: 'center', paddingHorizontal: 8, pointerEvents: 'none' }}>
+        <View style={{ width: '100%', maxWidth: 560, alignItems: 'center' }}>
           <View style={{ width: '100%', paddingHorizontal: 2 }}>
             <Text
               numberOfLines={1}
@@ -1237,9 +1253,9 @@ function OnboardingScreen({ onDone, initialLang, onSwitchToSignIn }) {
               >+</AnimatedPlus>
             </Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', flexWrap: 'nowrap', marginTop: -2, width: '100%', paddingHorizontal: 8 }}>
-            <Text style={{ fontSize: 28, fontWeight: '400', color: '#AEEF4D', letterSpacing: 16, textTransform: 'uppercase', textShadowColor: 'rgba(0, 12, 28, 0.45)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10, ...(Platform.OS === 'android' ? { includeFontPadding: false } : {}) }}>PILATES</Text>
-            <Text style={{ marginLeft: 14, fontSize: 28, fontWeight: '300', color: '#AEEF4D', letterSpacing: 2, textShadowColor: 'rgba(0, 12, 28, 0.35)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6, ...(Platform.OS === 'android' ? { includeFontPadding: false } : {}) }}>{'& More'}</Text>
+          <View style={{ display: _authShowTagline ? 'flex' : 'none', flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', flexWrap: 'nowrap', marginTop: -2, width: '100%', paddingHorizontal: 8 }}>
+            <Text style={{ fontSize: 28 * _authTagScale, fontWeight: '400', color: '#AEEF4D', letterSpacing: 16 * _authTagScale, textTransform: 'uppercase', textShadowColor: 'rgba(0, 12, 28, 0.45)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10, ...(Platform.OS === 'android' ? { includeFontPadding: false } : {}) }}>PILATES</Text>
+            <Text style={{ marginLeft: 14 * _authTagScale, fontSize: 28 * _authTagScale, fontWeight: '300', color: '#AEEF4D', letterSpacing: 2 * _authTagScale, textShadowColor: 'rgba(0, 12, 28, 0.35)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6, ...(Platform.OS === 'android' ? { includeFontPadding: false } : {}) }}>{'& More'}</Text>
           </View>
         </View>
       </View>
@@ -1253,7 +1269,8 @@ function OnboardingScreen({ onDone, initialLang, onSwitchToSignIn }) {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 30 }}>
         <Animated.View
           pointerEvents={authVisible ? 'auto' : 'none'}
-          style={{ paddingHorizontal: 28, paddingBottom: 32, paddingTop: 16, backgroundColor: 'rgba(0,14,24,0.55)', opacity: authOpacity, transform: [{ translateY: authTranslateY }] }}
+          onLayout={function(e) { _setAuthFormH(e.nativeEvent.layout.height); }}
+          style={{ paddingLeft: Math.max(28 + _authIns.left, _authFormPad), paddingRight: Math.max(28 + _authIns.right, _authFormPad), paddingBottom: 32, paddingTop: 16, backgroundColor: 'rgba(0,14,24,0.55)', opacity: authOpacity, transform: [{ translateY: authTranslateY }] }}
         >
           {appleAvailable ? (
             <GlassButton
