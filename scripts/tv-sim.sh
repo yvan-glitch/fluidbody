@@ -39,9 +39,12 @@ fi
 [ -z "$UDID" ] && { echo "Toujours pas de simulateur Apple TV. Crée-en un dans Device Hub (bouton +), puis relance."; exit 1; }
 
 DD="$HOME/Library/Developer/Xcode/DerivedData/FluidBodyTV-sim"
+# Release compile par défaut arm64 ET x86_64 ; la tranche Intel casse sur
+# QuickCrypto (intrinsèques NEON) et ne sert à rien sur un Mac Apple silicon.
 echo "→ Compilation Apple TV (longue la première fois)"
 EXPO_TV=1 SENTRY_DISABLE_AUTO_UPLOAD=true xcodebuild -workspace ios/FluidBody.xcworkspace -scheme FluidBody \
-  -configuration Release -sdk appletvsimulator -destination "id=$UDID" -derivedDataPath "$DD" build 2>&1 \
+  -configuration Release -sdk appletvsimulator -destination "id=$UDID" -derivedDataPath "$DD" \
+  ONLY_ACTIVE_ARCH=YES EXCLUDED_ARCHS=x86_64 build 2>&1 \
   | tee build-tv.log | grep -E " error: |BUILD (SUCCEEDED|FAILED)" || true
 if ! grep -q "BUILD SUCCEEDED" build-tv.log; then echo "Compilation TV en échec, voir build-tv.log"; exit 1; fi
 
