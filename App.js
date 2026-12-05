@@ -433,6 +433,25 @@ const CustomTabBar = memo(function CustomTabBar({ state, descriptors, navigation
   );
 });
 
+// Onglet Séances (05.12.2026) : Yvan n'aimait pas la méduse dans la barre.
+// Silhouette en « teaser », la posture en V signature du Pilates : tête,
+// buste incliné, jambes levées, bras tendus vers les pieds. Même famille de
+// tracé que les autres onglets.
+function TabIconSeances({ color, size }) {
+  const c = tabBarIconTint(color);
+  const s = size ?? 22;
+  return (
+    <View style={{ width: s, height: s, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+        <Circle cx="18.2" cy="5.6" r="2.1" stroke={c} strokeWidth={1.7} />
+        <Path d="M16.4 9.4L11 18.2L4.2 8.2" stroke={c} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M15.2 11.4L8.4 10.2" stroke={c} strokeWidth={1.7} strokeLinecap="round" />
+        <Path d="M6.5 21h9.5" stroke={c} strokeWidth={1.5} strokeLinecap="round" opacity={0.45} />
+      </Svg>
+    </View>
+  );
+}
+
 function TabIconResume({ color, size }) {
   const c = tabBarIconTint(color);
   const s = size ?? 22;
@@ -594,7 +613,7 @@ function useStableCallback(fn) {
 // Options d'onglets hoistées (les TabIcon* sont des déclarations hoistées).
 // (2026-07-23) Séances était le SEUL onglet sans icône — la méduse de la
 // marque (IconJellyfish) prend sa place, même famille de tracé que les autres.
-const TAB_OPTIONS_HOME = { tabBarIcon: function(props) { return <IconJellyfish color={tabBarIconTint(props && props.color)} size={(props && props.size) || 20} strokeWidth={1.8} />; } };
+const TAB_OPTIONS_HOME = { tabBarIcon: function(props) { return <TabIconSeances {...props} />; } };
 const TAB_OPTIONS_ACTIVITY = { tabBarIcon: function(props) { return <TabIconActivity {...props} />; } };
 const TAB_OPTIONS_RESUME = { tabBarIcon: function(props) { return <TabIconResume {...props} />; } };
 const TAB_OPTIONS_BIBLIO = { tabBarIcon: function(props) { return <TabIconBiblio {...props} />; } };
