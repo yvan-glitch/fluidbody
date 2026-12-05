@@ -31,6 +31,46 @@ dans la branche `sauvegarde/bureau-2026-10-09`.
   par navigateur (`src/lib/googleAuth.js`, `expo-web-browser`, redirect
   `fluidbody://auth-callback`).
 
+## Chantier iPhone Duo / Xcode 27 (05.12.2026, branche `iphone-duo`)
+
+Tout ce qui suit vit sur la branche `iphone-duo`, PAS sur `main`. Rien n'est en
+production. Avant un OTA ou un build de prod : `git checkout main`.
+
+- **Mise en page vivante** : `src/hooks/useLayout.js` (useWindowDimensions).
+  Ne plus lire `Dimensions.get('window')` au niveau module dans du code neuf :
+  sur le Duo la fenêtre change de taille sans relancer l'app (pliage, rotation,
+  Split View). Il reste ~25 lectures figées à migrer (PilierPanel, fond animé,
+  lecteur, écrans secondaires).
+- **Seuils** : >= 600 pt = grand écran (colonne centrée) ; >= 700 pt utiles =
+  « Pour toi » en deux colonnes (`DUO_TWO_COL` dans MonCorps.js).
+- **Barre d'onglets : toujours en bas**, qui apparaît et disparaît au
+  défilement. Décision Yvan : pas de rail latéral (testé à gauche et à droite,
+  refusé). Le code du rail dort derrière `NAV_RAIL_ENABLED = false`.
+- **Onglet Séances** : icône « teaser » (pas la méduse, refusée par Yvan).
+- **Accueil épuré** : la séance du jour d'abord, en grande image sans cadre ;
+  cartes de rangées sans contour avec texte sous l'image ; Matériel et promo
+  après la séance. Pas de flou temps réel dans ce qui défile (règle du 07.07).
+- **Ne pas cloner l'app Forme d'Apple** : s'inspirer de la sensation, garder
+  l'identité FluidBody+.
+- **Xcode 27 / iOS 27** : `plugins/withXcode27.js` applique 3 correctifs à chaque
+  prebuild (cibles de déploiement des pods, RevenueCat PaywallColor.swift,
+  cycle de vie UIScene). Ce sont des pansements : à retirer en passant à
+  react-native-purchases v10 et à un SDK Expo qui gère Device Hub et les scènes.
+- **`expo run:ios` ne marche pas avec Xcode 27** (Simulator.app remplacé par
+  Device Hub, non géré par Expo 54). Utiliser `./scripts/duo-sim.sh` (iPhone Duo,
+  Debug, nécessite `npx expo start`) et `./scripts/tv-sim.sh` (Apple TV, Release).
+  Les deux projets natifs ne cohabitent pas dans `ios/` : les scripts les
+  échangent (`ios-duo/`, `ios-tv/`, marqueur `ios/.fluidbody-platform`).
+- **Catalogue** : p5 (Eldoa) retiré de `PILIERS_BASE`, clé NON réutilisée.
+  p10 = Wall Pilates, p11 = Chair Pilates (plans de Sabrina du 04.12.2026,
+  15 séances chacun, vidéos à tourner, visibles des admins seulement).
+  Matériel par séance : `SEANCE_MATERIEL` / `getSeanceMateriel` (data.js).
+  Zone « Respiration » et intention « calme » redirigées vers p7.
+- **Non vérifié à l'écran au 05.12** : Activité, Progrès, Profil, lecteur vidéo
+  sur le Duo ; iPhone classique et iPad après ces changements ; l'app TV au-delà
+  de l'écran de connexion. Textes des fiches p10/p11 et photos provisoires à
+  faire valider par Sabrina.
+
 ## Development Commands
 
 ```bash
@@ -96,7 +136,7 @@ src/
 - **iPad scaling**: `IS_IPAD` flag and `SCALE` factor (relative to 390px iPhone width) used throughout for responsive layout
 - **AsyncStorage keys**: `fluid_sub` (subscription status), `fluid_video_resume_v1_*` (video positions), `fluid_onboarding_done`, `fluid_prenom`, `fluid_lang`, `fluid_tension_idxs`, `fluid_done_*` (exercise completion)
 - **Translations**: All UI strings go through `const tr = T[lang] || T['fr']` — always access via `tr.key_name`
-- **Piliers**: The 6 exercise categories (p1-p6, optionally p7) each with up to 20 séances; first 2 séances per pilier are free
+- **Piliers**: 10 modules actifs (p1-p4, p6-p11 ; p5 retiré le 05.12.2026), jusqu'à 20 séances chacun. Gratuité : voir « Vidéos sécurisées »
 
 ## Vidéos sécurisées
 
