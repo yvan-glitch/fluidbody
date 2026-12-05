@@ -15,7 +15,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import LiquidGlass from '../components/LiquidGlass';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { U_JELLY, U_WAVE, ZONE_TO_PILIER, T, PILIER_IMAGES, FREE_MONTHLY_SELECTION, getSeanceImage } from '../constants/data';
+import { U_JELLY, U_WAVE, ZONE_TO_PILIER, T, PILIER_IMAGES, FREE_MONTHLY_SELECTION, getSeanceImage, getSeanceMateriel } from '../constants/data';
 import SeanceShareCard from '../components/SeanceShareCard';
 import BreathingCheckIn, { isBreathDoneToday } from '../components/BreathingCheckIn';
 import { Bulle, Rayon, MeduseCornerIcon, FloatingMedusas, BULLES, BULLES_MONCORPS } from '../components/Meduse';
@@ -771,6 +771,10 @@ function PilierPanel({ pilier, done, onToggle, onClose, lang, isRecommended, isS
                       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                         <Text style={{ fontSize: IS_TV ? 13 : 10, paddingHorizontal: IS_TV ? 12 : 8, paddingVertical: IS_TV ? 5 : 3, borderRadius: 8, backgroundColor: 'rgba(0,189,208,0.15)', color: '#00BDD0', letterSpacing: 0.5 }}>{tr.etapes[etape] || etape}</Text>
                         <Text style={{ fontSize: IS_TV ? 13 : 10, paddingHorizontal: IS_TV ? 12 : 8, paddingVertical: IS_TV ? 5 : 3, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.08)', color: '#ffffff' }}>{getRealDurationLabel(pilier.key, i, duree)}</Text>
+                        {/* Matériel propre à la séance (plans Sabrina 04.12.2026). */}
+                        {getSeanceMateriel(pilier.key, i, lang, true).length > 0 ? (
+                          <Text style={{ fontSize: IS_TV ? 13 : 10, paddingHorizontal: IS_TV ? 12 : 8, paddingVertical: IS_TV ? 5 : 3, borderRadius: 8, backgroundColor: 'rgba(174,239,77,0.12)', color: '#AEEF4D', fontWeight: '600' }}>{getSeanceMateriel(pilier.key, i, lang, true).join(' · ')}</Text>
+                        ) : null}
                         {i === 0 && !isSubscriber ? (
                           <Text style={{ fontSize: IS_TV ? 12 : 9, paddingHorizontal: IS_TV ? 11 : 7, paddingVertical: IS_TV ? 5 : 3, borderRadius: 8, backgroundColor: 'rgba(0,189,208,0.2)', color: '#00BDD0', fontWeight: '700', letterSpacing: 0.5 }}>{tr.gratuit_badge || 'GRATUIT'}</Text>
                         ) : null}

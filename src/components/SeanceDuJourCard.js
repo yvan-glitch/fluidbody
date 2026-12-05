@@ -12,7 +12,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { T, ZONE_TO_PILIER } from '../constants/data';
+import { T, ZONE_TO_PILIER, getSeanceMateriel } from '../constants/data';
 import { canAccessSeanceIndex, isComingSoon, hapticLight } from '../utils';
 import { hasVideo, isSeanceVisible } from '../utils/catalogVisibility';
 import { getSeanceVisual } from '../utils/seanceThumbnail';
@@ -149,6 +149,11 @@ export default function SeanceDuJourCard({ planned, label, piliers, seancesByKey
           <Text maxFontSizeMultiplier={1.6} style={{ fontSize: 14, color: 'rgba(255,255,255,0.82)', marginTop: 4 }}>
             {pilier.label + ' · ' + dureeLabel + (etapeLabel ? ' · ' + etapeLabel : '')}
           </Text>
+          {getSeanceMateriel(sel.pilierKey, sel.idx, lang).length > 0 ? (
+            <Text maxFontSizeMultiplier={1.6} style={{ fontSize: 13, color: LIME, marginTop: 4, fontWeight: '600' }}>
+              {getSeanceMateriel(sel.pilierKey, sel.idx, lang).join(' · ')}
+            </Text>
+          ) : null}
           {message ? (
             <Text accessibilityLiveRegion="polite" maxFontSizeMultiplier={1.8} style={{ fontSize: 14, fontStyle: 'italic', color: '#FFFFFF', marginTop: 10, lineHeight: 20 }}>
               {message}

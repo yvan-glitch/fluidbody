@@ -1756,6 +1756,32 @@ export const PILIER_IMAGE_VARIANTS = {
   p11: [PILIER_IMAGES.p11, require("../../assets/coach/sabrina_3.jpg"), require("../../assets/coach/sabrina_11.jpg")],
 };
 
+// Matériel par séance (05.12.2026), repris des plans de Sabrina du 04.12.2026.
+// `base` = ce qu'il faut pour tout le module ; les index listent les
+// accessoires EN PLUS pour cette séance. Un module absent d'ici n'affiche rien.
+const MATERIEL_LABELS = {
+  fr: { mur: 'Mur', tapis: 'Tapis', chaise: 'Chaise', softball: 'Softball', balle: 'Balle souple', elastique: 'Élastique', poids: 'Petits poids' },
+  en: { mur: 'Wall', tapis: 'Mat', chaise: 'Chair', softball: 'Softball', balle: 'Soft ball', elastique: 'Band', poids: 'Light weights' },
+};
+export const SEANCE_MATERIEL = {
+  p10: { base: ['mur', 'tapis'], 1: ['softball'], 3: ['softball'], 6: ['softball'] },
+  p11: {
+    base: ['chaise'],
+    2: ['balle'], 5: ['poids'], 6: ['elastique'], 7: ['balle'], 8: ['elastique', 'balle'],
+    9: ['elastique', 'poids'], 10: ['poids'], 11: ['elastique', 'poids'], 12: ['balle', 'elastique'],
+    13: ['balle', 'elastique', 'poids'], 14: ['balle', 'elastique', 'poids'],
+  },
+};
+// Renvoie la liste des libellés. `extrasOnly` : seulement les accessoires
+// propres à la séance (pour les listes, où le module est déjà annoncé).
+export function getSeanceMateriel(pilierKey, idx, lang, extrasOnly) {
+  const m = SEANCE_MATERIEL[pilierKey];
+  if (!m) return [];
+  const L = MATERIEL_LABELS[lang === 'fr' ? 'fr' : 'en'];
+  const keys = (extrasOnly ? [] : m.base).concat(m[idx] || []);
+  return keys.map(function (k) { return L[k] || k; });
+}
+
 export function getSeanceImage(pilierKey, idx) {
   const v = PILIER_IMAGE_VARIANTS[pilierKey];
   if (!v || v.length === 0) return PILIER_IMAGES[pilierKey];

@@ -209,6 +209,7 @@
       "react-native-health-connect",
       "@bacons/apple-targets",
       "./plugins/withHealthConnectDelegate.js",
+      "./plugins/withXcode27.js",
       [
         "expo-build-properties",
         {
