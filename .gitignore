@@ -88,3 +88,9 @@ planches/
 build-duo.log
 launch-duo.log
 crash-duo.ips
+
+# Projets natifs rangés par scripts/tv-sim.sh et duo-sim.sh
+/ios-duo
+/ios-tv
+build-tv.log
+prebuild-tv.log
