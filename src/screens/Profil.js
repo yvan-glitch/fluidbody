@@ -1039,7 +1039,7 @@ function ProfilScreen({ prenom, done, lang, streak, supabase, supaUser, onLogout
               <TimerIcon color="#AEEF4D" size={22} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 15, fontWeight: '700', color: theme.colors.text }}>{tr.timer_title || 'Minuteur Stretching & Eldoa'}</Text>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: theme.colors.text }}>{tr.timer_title || 'Minuteur Stretching'}</Text>
               <Text style={{ fontSize: 12, color: theme.colors.textSecondary, marginTop: 2 }}>{tr.timer_sub || 'Lance un minuteur pour tes étirements'}</Text>
             </View>
             <Text style={{ fontSize: 22, color: 'rgba(174,239,77,0.7)', fontWeight: '300' }}>{'›'}</Text>

@@ -16,7 +16,7 @@ export const INTENTIONS = [
 
 // Pilier recommandé par intention. Fallback sur p7 (Mat) si la clé est inconnue.
 export const INTENTION_TO_PILIER = {
-  calme:     'p5', // Souffle
+  calme:     'p7', // Mat Pilates (p5 Eldoa/souffle retiré le 05.12.2026)
   energique: 'p7', // Mat Pilates
   ancre:     'p4', // Posture
   souple:    'p3', // Mobilité (hanches/genoux/chevilles)

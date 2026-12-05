@@ -38,7 +38,7 @@ function fail(msg) { console.error('✖ ' + msg); process.exit(1); }
 
 if (lieuIdx !== -1 && !lieu) fail('--lieu attend un nom, ex. --lieu "Minorque"');
 if (!sessionId || (!guidRaw && !lieuSeul)) fail('Usage : node scripts/publier-video.js <séance, ex. p6_5> <GUID Bunny> [--push]');
-if (!/^p[1-9]_\d+$/.test(sessionId)) fail('Séance invalide : ' + sessionId + ' (attendu : p3_22, p9_5…)');
+if (!/^p\d+_\d+$/.test(sessionId)) fail('Séance invalide : ' + sessionId + ' (attendu : p3_22, p9_5…)');
 const guid = (guidRaw || '').trim().toLowerCase();
 if (!lieuSeul && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(guid)) fail('GUID Bunny invalide : ' + guidRaw);
 
