@@ -48,7 +48,8 @@ import { withTimeout } from './src/utils/withTimeout';
 import { chromeAnim, showChrome } from './src/utils/chromeScroll';
 import { breadcrumb } from './src/utils/breadcrumb';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import useLayout, { RAIL_WIDTH, RAIL_MARGIN } from './src/hooks/useLayout';
 // RevenueCat (achats Apple) — indisponible dans Expo Go, donc import "safe"
 let Purchases = null;
 try {
@@ -308,68 +309,93 @@ function tabBarIconTint(color) {
 
 // PERF : mémoïsé — la barre (et son BlurView intensity 80) ne re-rend plus à
 // chaque setState de MainApp, seulement quand l'état de navigation change.
+// iPhone Duo (05.12.2026) : la barre suit la fenêtre EN DIRECT (useLayout).
+//  - fenêtre étroite ou portrait : barre flottante en bas, largeur plafonnée
+//    et centrée (écran interne du Duo en portrait, iPad portrait) ;
+//  - fenêtre large ET paysage : rail vertical en verre à gauche, toujours
+//    visible, comme les barres latérales d'iOS 27 sur le Duo ouvert.
 const CustomTabBar = memo(function CustomTabBar({ state, descriptors, navigation }) {
   const theme = useTheme().theme;
+  const layout = useLayout();
+  const insets = useSafeAreaInsets();
+  const rail = layout.navRail;
   const tabCount = state.routes.length;
-  const barW = SW - 40;
-  const tabW = barW / tabCount;
-  const pad = 5;
-  const pillW = tabW - pad * 2;
-  const pillH = 50;
   const BAR_H = 60;
-  const indicatorX = useRef(new Animated.Value(state.index * tabW + pad)).current;
+  const ITEM_H = 68;
+  const pad = 5;
+  const barW = Math.min(layout.width - 40, 480);
+  const step = rail ? ITEM_H : barW / tabCount;
+  const pillW = rail ? RAIL_WIDTH - pad * 2 : step - pad * 2;
+  const pillH = rail ? ITEM_H - pad * 2 : 50;
+  const pillR = rail ? 22 : pillH / 2;
+  const railH = tabCount * ITEM_H;
+
+  const indicator = useRef(new Animated.Value(state.index * step + pad)).current;
   const currentIdx = useRef(state.index);
-  const dragStartX = useRef(0);
+  const dragStart = useRef(0);
+  // Géométrie courante lue par le PanResponder (créé une seule fois).
+  const geo = useRef(null);
+  geo.current = { step: step, pad: pad, tabCount: tabCount, rail: rail, routes: state.routes };
 
   useEffect(function() {
     currentIdx.current = state.index;
-    Animated.spring(indicatorX, { toValue: state.index * tabW + pad, useNativeDriver: true, damping: 18, stiffness: 180, mass: 0.8 }).start();
+    Animated.spring(indicator, { toValue: state.index * step + pad, useNativeDriver: true, damping: 18, stiffness: 180, mass: 0.8 }).start();
     // Changement d'onglet → la barre revient toujours (sinon on atterrit sur
     // un écran sans barre si on avait scrollé avant de naviguer).
     showChrome();
   }, [state.index]);
 
-  // Masquage au scroll (chromeScroll) : translateY vers le bas de quoi sortir
-  // entièrement de l'écran (barre 60 + bottom 24 + marge ombre).
+  // Pliage, dépliage, rotation, Split View : la pastille se replace sans
+  // animation sur le nouvel axe / la nouvelle largeur.
+  useEffect(function() {
+    indicator.stopAnimation();
+    indicator.setValue(currentIdx.current * step + pad);
+  }, [step, rail]);
+
+  // Masquage au scroll (chromeScroll) : seulement pour la barre du bas. Le
+  // rail reste fixe (le contenu est décalé à sa droite, le cacher laisserait
+  // une bande vide).
   const chromeTranslateY = useRef(chromeAnim.interpolate({ inputRange: [0, 1], outputRange: [BAR_H + 40, 0] })).current;
 
   const panResponder = useRef(PanResponder.create({
     onStartShouldSetPanResponder: function() { return true; },
-    onMoveShouldSetPanResponder: function(_, g) { return Math.abs(g.dx) > 8; },
-    onPanResponderGrant: function(_, g) {
-      dragStartX.current = currentIdx.current * tabW + pad;
-      indicatorX.stopAnimation();
+    onMoveShouldSetPanResponder: function(_, g) { return Math.abs(geo.current.rail ? g.dy : g.dx) > 8; },
+    onPanResponderGrant: function() {
+      const G = geo.current;
+      dragStart.current = currentIdx.current * G.step + G.pad;
+      indicator.stopAnimation();
     },
     onPanResponderMove: function(_, g) {
-      const newX = Math.max(pad, Math.min(dragStartX.current + g.dx, (tabCount - 1) * tabW + pad));
-      indicatorX.setValue(newX);
+      const G = geo.current;
+      const d = G.rail ? g.dy : g.dx;
+      indicator.setValue(Math.max(G.pad, Math.min(dragStart.current + d, (G.tabCount - 1) * G.step + G.pad)));
     },
     onPanResponderRelease: function(_, g) {
-      const rawX = dragStartX.current + g.dx;
-      const newIdx = Math.round(Math.max(0, Math.min(rawX / tabW, tabCount - 1)));
-      if (newIdx !== currentIdx.current) {
-        navigation.navigate(state.routes[newIdx].name);
-      }
-      Animated.spring(indicatorX, { toValue: newIdx * tabW + pad, useNativeDriver: true, damping: 18, stiffness: 180, mass: 0.8 }).start();
+      const G = geo.current;
+      const d = G.rail ? g.dy : g.dx;
+      const newIdx = Math.round(Math.max(0, Math.min((dragStart.current + d - G.pad) / G.step, G.tabCount - 1)));
+      if (newIdx !== currentIdx.current) navigation.navigate(G.routes[newIdx].name);
+      Animated.spring(indicator, { toValue: newIdx * G.step + G.pad, useNativeDriver: true, damping: 18, stiffness: 180, mass: 0.8 }).start();
     },
   })).current;
 
+  const containerStyle = rail
+    ? { position: 'absolute', left: RAIL_MARGIN + insets.left, top: Math.max(insets.top + 12, (layout.height - railH) / 2), width: RAIL_WIDTH, height: railH, zIndex: 1000 }
+    : { position: 'absolute', bottom: 24, left: (layout.width - barW) / 2, width: barW, height: BAR_H, zIndex: 1000, transform: [{ translateY: chromeTranslateY }] };
+
   return (
-    <Animated.View style={{ position: 'absolute', bottom: 24, left: 20, right: 20, height: BAR_H, zIndex: 1000, transform: [{ translateY: chromeTranslateY }] }} {...panResponder.panHandlers}>
+    <Animated.View style={containerStyle} {...panResponder.panHandlers}>
       <GlassView
         intensity={80}
-        borderRadius={BAR_H / 2}
+        borderRadius={rail ? RAIL_WIDTH / 2 : BAR_H / 2}
         elevated
-        contentStyle={{ height: BAR_H }}
+        contentStyle={{ height: rail ? railH : BAR_H }}
       >
-        {/* Animated focus pill — drawn above the substrate so it sits on top of
-            the specular highlight but under the row of icons. Substrate
-            picks the brand accent's substrateAccent token so it works on
-            both light and dark glass. */}
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: (BAR_H - pillH) / 2, left: 0, width: pillW, height: pillH, borderRadius: pillH / 2, backgroundColor: theme.glass.substrateAccent, borderWidth: 1, borderColor: theme.colors.accent, transform: [{ translateX: indicatorX }] }}>
-          <LinearGradient colors={theme.glass.highlightColors} locations={[0, 1]} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '50%', borderTopLeftRadius: pillH / 2, borderTopRightRadius: pillH / 2 }} pointerEvents="none" />
+        {/* Pastille de focus animée, au-dessus du substrat (sous les icônes). */}
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: rail ? 0 : (BAR_H - pillH) / 2, left: rail ? pad : 0, width: pillW, height: pillH, borderRadius: pillR, backgroundColor: theme.glass.substrateAccent, borderWidth: 1, borderColor: theme.colors.accent, transform: [rail ? { translateY: indicator } : { translateX: indicator }] }}>
+          <LinearGradient colors={theme.glass.highlightColors} locations={[0, 1]} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '50%', borderTopLeftRadius: pillR, borderTopRightRadius: pillR }} pointerEvents="none" />
         </Animated.View>
-        <View accessibilityRole="tablist" style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
+        <View accessibilityRole="tablist" style={rail ? { flex: 1, flexDirection: 'column' } : { flex: 1, flexDirection: 'row', alignItems: 'center' }}>
         {state.routes.map(function(route, index) {
           const options = descriptors[route.key].options;
           const isFocused = state.index === index;
@@ -387,10 +413,10 @@ const CustomTabBar = memo(function CustomTabBar({ state, descriptors, navigation
               accessibilityRole="tab"
               accessibilityLabel={route.name}
               accessibilityState={isFocused ? { selected: true } : undefined}
-              style={{ flex: 1, alignItems: 'center', justifyContent: 'center', height: BAR_H }}
+              style={rail ? { width: RAIL_WIDTH, height: ITEM_H, alignItems: 'center', justifyContent: 'center' } : { flex: 1, alignItems: 'center', justifyContent: 'center', height: BAR_H }}
             >
-              {IconComp && IconComp({ color: color, size: 20, focused: isFocused })}
-              <Text style={{ fontSize: 10, fontWeight: '600', color: color, marginTop: 2, letterSpacing: 0.2 }}>{route.name}</Text>
+              {IconComp && IconComp({ color: color, size: rail ? 22 : 20, focused: isFocused })}
+              <Text numberOfLines={1} style={{ fontSize: rail ? 11 : 10, fontWeight: '600', color: color, marginTop: rail ? 4 : 2, letterSpacing: 0.2 }}>{route.name}</Text>
             </TouchableOpacity>
           );
         })}
@@ -1568,6 +1594,13 @@ function TVMainView({ prenom, done, toggleDone, lang, tensionIdxs, onTensionChan
 function MainApp({ prenom, lang, tensionIdxs, supabase, supaUser, onTensionChange, onAccountDeleted, onProfileSave }) {
   diag('MainApp.render', 'enter');
   const tr = T[lang] || T['fr'];
+  // iPhone Duo / iPad paysage : quand la barre devient un rail à gauche, les
+  // écrans d'onglet sont décalés d'autant (sceneStyle), en direct.
+  const mainLayout = useLayout();
+  const tabScreenOptions = useMemo(function() {
+    if (!mainLayout.railInset) return TAB_NAV_SCREEN_OPTIONS;
+    return Object.assign({}, TAB_NAV_SCREEN_OPTIONS, { sceneStyle: { paddingLeft: mainLayout.railInset } });
+  }, [mainLayout.railInset]);
   const [done, setDone] = useState(emptyDone);
   const [streak, setStreak] = useState(0);
   const [isSubscriber, setIsSubscriber] = useState(false);
@@ -2323,7 +2356,7 @@ function MainApp({ prenom, lang, tensionIdxs, supabase, supaUser, onTensionChang
         <NavigationContainer>
             <Tab.Navigator
               tabBar={renderCustomTabBar}
-              screenOptions={TAB_NAV_SCREEN_OPTIONS}
+              screenOptions={tabScreenOptions}
               screenListeners={TAB_NAV_SCREEN_LISTENERS}
             >
             {/* Refonte IA 2026-07-23 (rev. 2, demande Yvan) : 4 onglets —
