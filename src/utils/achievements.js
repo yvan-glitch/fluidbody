@@ -256,7 +256,8 @@ export function evaluateUnlocked(ctx) {
   });
 
   // p1..p9 expected
-  const allPiliers = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9'];
+  // p5 (Eldoa) retiré le 05.12.2026, remplacé par p10 (Wall Pilates).
+  const allPiliers = ['p1', 'p2', 'p3', 'p4', 'p6', 'p7', 'p8', 'p9', 'p10'];
   const tourComplete = allPiliers.every(function (k) { return piliersUsed.has(k); });
 
   const out = [];

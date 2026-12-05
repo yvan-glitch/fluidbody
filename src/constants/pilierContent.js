@@ -365,6 +365,43 @@ export const PILIER_CONTENT = {
         { goal: "Vitalité", duration_weeks: 12, frequency: 3, label: "Retrouver énergie et confiance" },
       ],
     },
+    // ────────────────────────────────────────────────────────────────────
+    // p10 — Wall Pilates (05.12.2026). Rédigé à partir du plan des vidéos de
+    // Sabrina du 04.12.2026. Texte et programmes À FAIRE VALIDER PAR SABRINA.
+    // ────────────────────────────────────────────────────────────────────
+    p10: {
+      hero_subtitle: "Le mur comme appui et comme repère",
+      anatomy: [
+        "Le mur est un partenaire simple et exigeant. Dos contre lui, quatre points de contact te renseignent tout de suite sur ton alignement : les talons, le sacrum, les omoplates et la tête. Ce que tu ne sens pas debout au milieu d'une pièce, le mur te le montre.",
+        "Il sert aussi d'appui. Les pieds posés dessus, allongé au sol, tu peux articuler la colonne vertèbre par vertèbre, pousser, tenir, allonger. Les quadriceps, les ischios, les fessiers et le dos travaillent ensemble, sans matériel lourd.",
+        "La softball complète le travail sur trois séances. Placée entre le dos et le mur, elle masse et mobilise la colonne. Au flanc, elle ouvre les côtés et la cage thoracique. Entre les genoux, elle active le centre.",
+      ],
+      why_matters: [
+        { icon: "home", text: "Il suffit d'un mur dégagé sur 2 mètres environ, d'un tapis et d'une softball de 20 à 25 cm." },
+        { icon: "tension", text: "Le premier palier réveille la colonne, ouvre les côtés et allonge les jambes avant de charger." },
+        { icon: "lift", text: "Le deuxième palier construit la force, surtout celle des quadriceps, en gardant la colonne mobile." },
+        { icon: "energy", text: "Le troisième palier enchaîne force et mobilité dans des séances plus longues, jusqu'au flow complet." },
+      ],
+      pilates_approach: [
+        "Wall Pilates compte 15 séances en 3 paliers de 5 vidéos : Préparer, Exécuter, Évoluer. Le travail se fait au mur et au sol.",
+        "Préparer, de 10 à 20 minutes : sentir et mobiliser. Colonne, côtés, dos à la softball, jambes au mur.",
+        "Exécuter, de 25 à 28 minutes : renforcer. Chaise au mur, une jambe au mur, colonne segmentée, gainage latéral.",
+        "Évoluer, de 30 à 45 minutes : des séances complètes et fluides, jusqu'à Fluid Flow au mur, la séance signature qui réunit tout le programme.",
+      ],
+      sabrina_quote: "Enchaîner force et mobilité dans des séances complètes et fluides.",
+      key_movements: [
+        { name: "Échauffement au mur", description: "Prendre contact avec le mur et retrouver son alignement.", duration: "10 min", linked_session_id: "p10_0" },
+        { name: "Softball · Libérer le dos", description: "La balle masse et mobilise le dos contre le mur.", duration: "15 min", linked_session_id: "p10_1" },
+        { name: "Quadriceps · Chaise au mur", description: "La chaise au mur, déclinée pour des genoux forts et stables.", duration: "25 min", linked_session_id: "p10_5" },
+        { name: "Colonne segmentée au mur", description: "Au sol, pieds au mur : articuler la colonne dans les deux sens.", duration: "25 min", linked_session_id: "p10_8" },
+        { name: "Fluid Flow au mur", description: "La séance signature : tout le programme en un seul flow.", duration: "45 min", linked_session_id: "p10_14" },
+      ],
+      recommended_programs: [
+        { goal: "Préparer", duration_weeks: 2, frequency: 3, label: "Sentir et mobiliser" },
+        { goal: "Exécuter", duration_weeks: 3, frequency: 3, label: "Construire la force" },
+        { goal: "Évoluer", duration_weeks: 4, frequency: 3, label: "Enchaîner force et mobilité" },
+      ],
+    },
   },
 
   // ════════════════════════════════════════════════════════════════════════
@@ -684,6 +721,40 @@ export const PILIER_CONTENT = {
         { goal: "Adapt", duration_weeks: 4, frequency: 3, label: "Accompany the first symptoms" },
         { goal: "Bone & muscle", duration_weeks: 8, frequency: 4, label: "Preserve bodily capital" },
         { goal: "Vitality", duration_weeks: 12, frequency: 3, label: "Recover energy and confidence" },
+      ],
+    },
+    // p10 — Wall Pilates (05.12.2026), from Sabrina's video plan of 04.12.2026.
+    p10: {
+      hero_subtitle: "The wall as support and guide",
+      anatomy: [
+        "The wall is a simple and demanding partner. With your back against it, four contact points tell you about your alignment right away: heels, sacrum, shoulder blades and head. What you cannot feel standing in the middle of a room, the wall shows you.",
+        "It also gives you something to push against. Lying on the floor with your feet on the wall, you can articulate the spine one vertebra at a time, press, hold and lengthen. Quadriceps, hamstrings, glutes and back work together, with no heavy equipment.",
+        "The softball completes the work in three sessions. Between your back and the wall, it massages and mobilizes the spine. At your side, it opens the ribs. Between the knees, it switches on the core.",
+      ],
+      why_matters: [
+        { icon: "home", text: "All you need is about 2 meters of clear wall, a mat and a 20 to 25 cm softball." },
+        { icon: "tension", text: "The first stage wakes up the spine, opens the sides and lengthens the legs before adding load." },
+        { icon: "lift", text: "The second stage builds strength, especially in the quadriceps, while keeping the spine mobile." },
+        { icon: "energy", text: "The third stage links strength and mobility in longer sessions, up to the full flow." },
+      ],
+      pilates_approach: [
+        "Wall Pilates has 15 sessions in 3 stages of 5 videos: Prepare, Execute, Evolve. The work happens at the wall and on the floor.",
+        "Prepare, 10 to 20 minutes: feel and mobilize. Spine, sides, back on the softball, legs up the wall.",
+        "Execute, 25 to 28 minutes: strengthen. Wall sit, one leg at the wall, segmented spine, side core work.",
+        "Evolve, 30 to 45 minutes: complete, flowing sessions, up to Fluid Flow at the wall, the signature session that brings the whole program together.",
+      ],
+      sabrina_quote: "Link strength and mobility in complete, flowing sessions.",
+      key_movements: [
+        { name: "Wall warm-up", description: "Make contact with the wall and find your alignment.", duration: "10 min", linked_session_id: "p10_0" },
+        { name: "Softball · Release the back", description: "The ball massages and mobilizes the back against the wall.", duration: "15 min", linked_session_id: "p10_1" },
+        { name: "Quadriceps · Wall sit", description: "The wall sit, in variations for strong and stable knees.", duration: "25 min", linked_session_id: "p10_5" },
+        { name: "Segmented spine at the wall", description: "On the floor, feet on the wall: articulate the spine both ways.", duration: "25 min", linked_session_id: "p10_8" },
+        { name: "Fluid Flow at the wall", description: "The signature session: the whole program in one flow.", duration: "45 min", linked_session_id: "p10_14" },
+      ],
+      recommended_programs: [
+        { goal: "Prepare", duration_weeks: 2, frequency: 3, label: "Feel and mobilize" },
+        { goal: "Execute", duration_weeks: 3, frequency: 3, label: "Build strength" },
+        { goal: "Evolve", duration_weeks: 4, frequency: 3, label: "Link strength and mobility" },
       ],
     },
   },
