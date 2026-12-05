@@ -23,6 +23,7 @@ import { useWindowDimensions } from 'react-native';
 export const REGULAR_WIDTH = 600;      // seuil « regular » horizontal
 export const RAIL_WIDTH = 84;          // largeur du rail de navigation en verre
 export const RAIL_MARGIN = 16;         // marge entre le bord et le rail
+export const NAV_RAIL_ENABLED = false;   // voir computeLayout
 export const READABLE_MAX = 720;       // largeur max d'une colonne de lecture
 
 export function computeLayout(width, height) {
@@ -30,8 +31,13 @@ export function computeLayout(width, height) {
   const isRegularHeight = height >= REGULAR_WIDTH;
   const isLandscape = width > height;
   // Rail latéral : assez de place ET fenêtre plus large que haute.
-  const navRail = isRegularWidth && isLandscape;
-  // Place prise par le rail à gauche (contenu à décaler d'autant).
+  // Décision Yvan (05.12.2026) : PAS de rail latéral. Il a testé le rail à
+  // gauche puis à droite sur le Duo et préfère la barre flottante en bas, qui
+  // apparaît et disparaît au défilement, dans toutes les positions. Le code du
+  // rail reste dans CustomTabBar (App.js) : remettre NAV_RAIL_ENABLED à true
+  // pour le réactiver.
+  const navRail = NAV_RAIL_ENABLED && isRegularWidth && isLandscape;
+  // Place prise par le rail, affiché à DROITE (contenu à réduire d'autant).
   const railInset = navRail ? RAIL_MARGIN + RAIL_WIDTH + 12 : 0;
   const contentWidth = width - railInset;
   // Colonnes : 2 dès que la zone de contenu dépasse ~ 2 cartes confortables.

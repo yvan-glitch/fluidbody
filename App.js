@@ -312,7 +312,7 @@ function tabBarIconTint(color) {
 // iPhone Duo (05.12.2026) : la barre suit la fenêtre EN DIRECT (useLayout).
 //  - fenêtre étroite ou portrait : barre flottante en bas, largeur plafonnée
 //    et centrée (écran interne du Duo en portrait, iPad portrait) ;
-//  - fenêtre large ET paysage : rail vertical en verre à gauche, toujours
+//  - fenêtre large ET paysage : rail vertical en verre à DROITE (côté pouce, sous l'heure, comme iOS 27 ; Yvan n'aimait pas le rail à gauche, 05.12.2026), toujours
 //    visible, comme les barres latérales d'iOS 27 sur le Duo ouvert.
 const CustomTabBar = memo(function CustomTabBar({ state, descriptors, navigation }) {
   const theme = useTheme().theme;
@@ -353,7 +353,7 @@ const CustomTabBar = memo(function CustomTabBar({ state, descriptors, navigation
   }, [step, rail]);
 
   // Masquage au scroll (chromeScroll) : seulement pour la barre du bas. Le
-  // rail reste fixe (le contenu est décalé à sa droite, le cacher laisserait
+  // rail reste fixe (le contenu est décalé à sa gauche, le cacher laisserait
   // une bande vide).
   const chromeTranslateY = useRef(chromeAnim.interpolate({ inputRange: [0, 1], outputRange: [BAR_H + 40, 0] })).current;
 
@@ -380,10 +380,16 @@ const CustomTabBar = memo(function CustomTabBar({ state, descriptors, navigation
   })).current;
 
   const containerStyle = rail
-    ? { position: 'absolute', left: RAIL_MARGIN + insets.left, top: Math.max(insets.top + 12, (layout.height - railH) / 2), width: RAIL_WIDTH, height: railH, zIndex: 1000 }
+    ? { position: 'absolute', right: RAIL_MARGIN, top: Math.max(insets.top + 12, Math.min(layout.height - railH - 16, (layout.height - railH) / 2 + 36)), width: RAIL_WIDTH, height: railH, zIndex: 1000 }
     : { position: 'absolute', bottom: 24, left: (layout.width - barW) / 2, width: barW, height: BAR_H, zIndex: 1000, transform: [{ translateY: chromeTranslateY }] };
 
   return (
+    <>
+    {/* Rail : le fond de l'app (même dégradé que les écrans) continue sous le
+        rail, sinon la bande réservée à gauche apparaît en blanc. */}
+    {rail ? (
+      <LinearGradient pointerEvents="none" colors={theme.colors.bgGradient} locations={theme.colors.bgGradientStops} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: layout.railInset + 1 }} />
+    ) : null}
     <Animated.View style={containerStyle} {...panResponder.panHandlers}>
       <GlassView
         intensity={80}
@@ -423,6 +429,7 @@ const CustomTabBar = memo(function CustomTabBar({ state, descriptors, navigation
         </View>
       </GlassView>
     </Animated.View>
+    </>
   );
 });
 
@@ -1611,12 +1618,12 @@ function TVMainView({ prenom, done, toggleDone, lang, tensionIdxs, onTensionChan
 function MainApp({ prenom, lang, tensionIdxs, supabase, supaUser, onTensionChange, onAccountDeleted, onProfileSave }) {
   diag('MainApp.render', 'enter');
   const tr = T[lang] || T['fr'];
-  // iPhone Duo / iPad paysage : quand la barre devient un rail à gauche, les
+  // iPhone Duo / iPad paysage : quand la barre devient un rail à droite, les
   // écrans d'onglet sont décalés d'autant (sceneStyle), en direct.
   const mainLayout = useLayout();
   const tabScreenOptions = useMemo(function() {
     if (!mainLayout.railInset) return TAB_NAV_SCREEN_OPTIONS;
-    return Object.assign({}, TAB_NAV_SCREEN_OPTIONS, { sceneStyle: { paddingLeft: mainLayout.railInset } });
+    return Object.assign({}, TAB_NAV_SCREEN_OPTIONS, { sceneStyle: { paddingRight: mainLayout.railInset } });
   }, [mainLayout.railInset]);
   const [done, setDone] = useState(emptyDone);
   const [streak, setStreak] = useState(0);

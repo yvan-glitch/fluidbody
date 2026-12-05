@@ -102,6 +102,7 @@ const PROG_IMAGES = {
   // backdrop "monde"
 
 import useLayout from '../hooks/useLayout';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const { width: SW, height: SH } = Dimensions.get('window');
 const IS_IPAD = SW >= 768;
 // Écrans ≤ 410 pt (iPhone 13/14/15/16 non-Max) : pas la place pour
@@ -1060,13 +1061,20 @@ function MonCorps({ prenom, done, toggleDone, lang, tensionIdxs, onTensionChange
   // centrée « grand écran » déjà utilisée sur iPad. La largeur utile exclut
   // le rail de navigation quand il est affiché à gauche.
   const _lay = useLayout();
+  const _duoIns = useSafeAreaInsets(); // colonne heure/Wi-Fi du Duo en paysage
   const SW = _lay.contentWidth;
   const SH = _lay.height;
   const IS_IPAD = SW >= 600;
   const HEADER_COMPACT = !IS_IPAD && SW < 410;
   const CW = IS_IPAD ? Math.min(SW, CONTENT_MAX_W) : SW;
-  const RW = IS_IPAD ? CW / 390 : 1;
+  const RW = IS_IPAD && SW < 700 ? CW / 390 : 1;
   const ipadH = function (h) { return IS_IPAD ? Math.round(h * RW) : h; };
+  // Deux colonnes sur « Pour toi » dès 700 pt utiles (Duo déplié en paysage,
+  // iPad) : séance du jour à gauche, découvertes à droite, esprit Forme.
+  const DUO_TWO_COL = !IS_TV && SW >= 700;
+  const DUO_WIDE_MAX = 1100;
+  const DUO_COL_GAP = 24;
+  const DUO_COL_W = Math.floor((Math.min(SW, DUO_WIDE_MAX) - 32 - DUO_COL_GAP) / 2);
   const tr = T[lang] || T["fr"];
   // Précharge le cache favoris : cœurs visibles (Bibliothèque TV, badges
   // iPhone) + rangée "Mes favoris" (TV + iPhone Pour vous).
@@ -1477,7 +1485,7 @@ function MonCorps({ prenom, done, toggleDone, lang, tensionIdxs, onTensionChange
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 200, zIndex: 4 }}
         pointerEvents="none"
       />
-      <View style={[localStyles.logoRow, { justifyContent: "space-between", paddingLeft: 20, paddingRight: 20, paddingTop: 10, marginBottom: 20, flexDirection: 'row', alignItems: 'center' }]} pointerEvents="box-none">
+      <View style={[localStyles.logoRow, { justifyContent: "space-between", paddingLeft: 20, paddingRight: 20 + (_lay.navRail ? 0 : _duoIns.right), paddingTop: 10, marginBottom: 20, flexDirection: 'row', alignItems: 'center' }]} pointerEvents="box-none">
         {/* flexShrink:1 : sans lui la rangée déborde sur les écrans ≤ 390 pt
             et le prénom ("Bonjour Maelle") est poussé hors écran à droite. */}
         <Text style={[localStyles.logoWordmark, { flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
@@ -1569,7 +1577,7 @@ function MonCorps({ prenom, done, toggleDone, lang, tensionIdxs, onTensionChange
       <ScrollView
         key={mcTab}
         style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 3 }}
-        contentContainerStyle={{ paddingTop: 190, paddingBottom: 110, paddingHorizontal: 16, width: '100%', maxWidth: IS_IPAD ? CONTENT_MAX_W : undefined, alignSelf: 'center' }}
+        contentContainerStyle={{ paddingTop: 190, paddingBottom: 110, paddingHorizontal: 16, width: '100%', maxWidth: (DUO_TWO_COL && mcTab === 'pour_vous') ? DUO_WIDE_MAX : (IS_IPAD ? CONTENT_MAX_W : undefined), alignSelf: 'center' }}
         showsVerticalScrollIndicator={false}
         onScroll={onChromeScroll}
         scrollEventThrottle={16}
@@ -1582,7 +1590,7 @@ function MonCorps({ prenom, done, toggleDone, lang, tensionIdxs, onTensionChange
         {!IS_TV && (mcTab === 'pour_vous' || mcTab === 'explorer') ? (
           <MaterielCard lang={lang} hideWhenSeen={mcTab === 'pour_vous'} height={ipadH(120)} />
         ) : null}
-        {mcTab === 'pour_vous' && !IS_TV && effortPromo.visible ? (
+        {mcTab === 'pour_vous' && !IS_TV && !DUO_TWO_COL && effortPromo.visible ? (
           <EffortPromoBanner
             lang={lang}
             pad={0}
@@ -1665,7 +1673,7 @@ function MonCorps({ prenom, done, toggleDone, lang, tensionIdxs, onTensionChange
             return null;
           }
           const gridGap = 6;
-          const fullW = CW - 32;
+          const fullW = DUO_TWO_COL ? DUO_COL_W : CW - 32;
           const halfW = Math.floor((fullW - gridGap) / 2);
           const thirdW = Math.floor((fullW - gridGap * 2) / 3);
           const rowH1 = Math.floor(halfW * 0.72);
@@ -1784,7 +1792,8 @@ function MonCorps({ prenom, done, toggleDone, lang, tensionIdxs, onTensionChange
             if (favItems.length >= 12) break;
           }
           return (
-            <View key="pour-vous">
+            <View key="pour-vous" style={DUO_TWO_COL ? { flexDirection: 'row', alignItems: 'flex-start', gap: DUO_COL_GAP } : null}>
+              <View style={DUO_TWO_COL ? { width: DUO_COL_W } : null}>
               {intent && intentPilier ? (
                 <TouchableOpacity
                   onPress={function() { setOpenPilier(intentPilier); }}
@@ -1871,6 +1880,20 @@ function MonCorps({ prenom, done, toggleDone, lang, tensionIdxs, onTensionChange
                   </TouchableOpacity>
                 );
               })() : null}
+              </View>
+              <View style={DUO_TWO_COL ? { width: DUO_COL_W, paddingTop: 10 } : null}>
+              {/* Deux colonnes : la promo « charge d'entraînement » passe en tête de
+                  la colonne de droite au lieu d'occuper toute la largeur. */}
+              {DUO_TWO_COL && effortPromo.visible ? (
+                <View style={{ marginBottom: 14 }}>
+          <EffortPromoBanner
+            lang={lang}
+            pad={0}
+            onOpen={function() { setShowEffortWalkthrough(true); }}
+            onDismiss={function() { effortPromo.dismiss(); }}
+          />
+                </View>
+              ) : null}
               {newItems.length > 0 ? (
                 <View style={{ marginTop: -10, marginBottom: 16 }}>
                   <SeanceCarouselRow
@@ -1951,6 +1974,7 @@ function MonCorps({ prenom, done, toggleDone, lang, tensionIdxs, onTensionChange
               ) : null}
               {/* (Carte abonnement déplacée : elle est désormais fondue dans
                   le collage ci-dessus, layout Fitness+ — commit du 25/07.) */}
+              </View>
             </View>
           );
         })()}
