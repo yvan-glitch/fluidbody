@@ -29,7 +29,7 @@ function getSeances(lang) {
   return SEANCES_EN;
 }
 
-const PILIER_LABEL_IDX = { p1: 0, p2: 1, p3: 2, p4: 3, p5: 4, p6: 5, p7: 6, p8: 7, p9: 8, p10: 9 };
+const PILIER_LABEL_IDX = { p1: 0, p2: 1, p3: 2, p4: 3, p5: 4, p6: 5, p7: 6, p8: 7, p9: 8, p10: 9, p11: 10 };
 
 function getPiliers(lang) {
   const t = T[lang] || T["fr"];
@@ -54,8 +54,8 @@ function isComingSoon(pilierKey, idx) {
   // Audit 26/07 : une séance qui a réellement sa vidéo (flag bundle ou
   // video_assets remote) n'est jamais « Bientôt » — p9_5 Réveil hormonal
   // était badgée Bientôt alors que sa vidéo est en prod depuis le 25/07.
-  // p10 Wall Pilates (05.12.2026) : même régime, vidéos à tourner.
-  if (pilierKey === 'p9' || pilierKey === 'p10') return !hasVideo(pilierKey, idx);
+  // p10 Wall Pilates et p11 Chair Pilates (05.12.2026) : même régime, vidéos à tourner.
+  if (pilierKey === 'p9' || pilierKey === 'p10' || pilierKey === 'p11') return !hasVideo(pilierKey, idx);
   return false;
 }
 

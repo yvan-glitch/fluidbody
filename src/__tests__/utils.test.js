@@ -70,9 +70,9 @@ describe('canAccessSeanceIndex — règles du paywall', () => {
 });
 
 describe('getPiliers', () => {
-  test('retourne les 9 piliers avec clé, couleurs et label traduit', () => {
+  test('retourne les 10 piliers avec clé, couleurs et label traduit', () => {
     const fr = getPiliers('fr');
-    expect(fr).toHaveLength(9);
+    expect(fr).toHaveLength(10);
     for (const p of fr) {
       expect(typeof p.key).toBe('string');
       expect(typeof p.color).toBe('string');

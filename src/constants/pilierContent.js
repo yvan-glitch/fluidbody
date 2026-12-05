@@ -402,6 +402,43 @@ export const PILIER_CONTENT = {
         { goal: "Évoluer", duration_weeks: 4, frequency: 3, label: "Enchaîner force et mobilité" },
       ],
     },
+    // ────────────────────────────────────────────────────────────────────
+    // p11 — Chair Pilates (05.12.2026). Rédigé à partir du plan des vidéos de
+    // Sabrina du 04.12.2026. Texte et programmes À FAIRE VALIDER PAR SABRINA.
+    // ────────────────────────────────────────────────────────────────────
+    p11: {
+      hero_subtitle: "Une chaise, et tout le corps travaille",
+      anatomy: [
+        "Une chaise normale suffit pour un travail complet. Assise sur les ischions, pieds parallèles, tu trouves d'abord la bonne posture. De là, la colonne se mobilise dans toutes les directions sans quitter la chaise : bascule du bassin, flexion et extension, inclinaison, rotation.",
+        "La chaise sert ensuite d'appui pour l'équilibre. Debout derrière elle, les mains sur le dossier, tu travailles la stabilité et l'alignement. Au fil des séances, l'appui s'allège, jusqu'à l'équilibre sur une jambe sans les mains.",
+        "Trois accessoires ciblent chaque zone. La balle aide à trouver le plancher pelvien, les adducteurs et le centre. L'élastique renforce le haut du dos pour une posture ouverte. Les petits poids tonifient les bras sans tension dans la nuque.",
+      ],
+      why_matters: [
+        { icon: "sit", text: "Il te faut une chaise stable, sans roulettes et sans accoudoirs, placée contre le mur pour les exercices debout." },
+        { icon: "home", text: "Le matériel est léger : une balle souple de 20 à 25 cm, un élastique moyen et 2 petits poids de 0,5 à 2 kg." },
+        { icon: "walk", text: "Le travail assis-debout construit des cuisses fortes pour se lever et marcher avec aisance." },
+        { icon: "lift", text: "Le programme couvre la posture, l'équilibre, les bras, le dos, les abdominaux et les quadriceps." },
+      ],
+      pilates_approach: [
+        "Chair Pilates compte 15 séances en 3 paliers de 5 vidéos : Préparer, Exécuter, Évoluer.",
+        "Préparer, de 10 à 20 minutes : posture, mobilité de la colonne, équilibre avec appui, étirements.",
+        "Exécuter, de 25 à 28 minutes : renforcement ciblé des bras, du dos, des abdominaux et des quadriceps, avec un matériel différent selon la zone.",
+        "Évoluer, de 30 à 45 minutes : équilibre sans appui, force du corps entier, enchaînements, jusqu'à Fluid Flow sur chaise, la séance signature.",
+      ],
+      sabrina_quote: "Moins d'appui, plus d'enchaînements, le corps entier en mouvement.",
+      key_movements: [
+        { name: "Échauffement assis", description: "S'installer sur la chaise et réveiller tout le corps.", duration: "10 min", linked_session_id: "p11_0" },
+        { name: "Équilibre avec appui", description: "Debout derrière la chaise, mains sur le dossier : stabilité et alignement.", duration: "15 min", linked_session_id: "p11_3" },
+        { name: "Dos fort", description: "Renforcer le haut du dos pour une posture ouverte, avec l'élastique.", duration: "25 min", linked_session_id: "p11_6" },
+        { name: "Quadriceps · Assis-debout", description: "Des cuisses fortes pour se lever et marcher avec aisance.", duration: "25 min", linked_session_id: "p11_8" },
+        { name: "Fluid Flow sur chaise", description: "La séance signature : tout le programme en un seul flow.", duration: "45 min", linked_session_id: "p11_14" },
+      ],
+      recommended_programs: [
+        { goal: "Préparer", duration_weeks: 2, frequency: 3, label: "Posture, colonne et équilibre" },
+        { goal: "Exécuter", duration_weeks: 3, frequency: 3, label: "Renforcer chaque zone" },
+        { goal: "Évoluer", duration_weeks: 4, frequency: 3, label: "Le corps entier en mouvement" },
+      ],
+    },
   },
 
   // ════════════════════════════════════════════════════════════════════════
@@ -755,6 +792,40 @@ export const PILIER_CONTENT = {
         { goal: "Prepare", duration_weeks: 2, frequency: 3, label: "Feel and mobilize" },
         { goal: "Execute", duration_weeks: 3, frequency: 3, label: "Build strength" },
         { goal: "Evolve", duration_weeks: 4, frequency: 3, label: "Link strength and mobility" },
+      ],
+    },
+    // p11 — Chair Pilates (05.12.2026), from Sabrina's video plan of 04.12.2026.
+    p11: {
+      hero_subtitle: "One chair, and the whole body works",
+      anatomy: [
+        "An ordinary chair is enough for complete work. Sitting on your sit bones with feet parallel, you first find the right posture. From there the spine moves in every direction without leaving the chair: pelvic tilt, flexion and extension, side bend, rotation.",
+        "The chair then becomes a support for balance. Standing behind it with your hands on the backrest, you work on stability and alignment. Session after session the support gets lighter, up to balancing on one leg hands-free.",
+        "Three accessories target each area. The ball helps you find the pelvic floor, the inner thighs and the core. The band strengthens the upper back for an open posture. Light weights tone the arms without tension in the neck.",
+      ],
+      why_matters: [
+        { icon: "sit", text: "You need a stable chair with no wheels and no armrests, placed against the wall for standing exercises." },
+        { icon: "home", text: "The equipment is light: a 20 to 25 cm soft ball, a medium band and 2 light weights of 0.5 to 2 kg." },
+        { icon: "walk", text: "Sit-to-stand work builds strong thighs for getting up and walking with ease." },
+        { icon: "lift", text: "The program covers posture, balance, arms, back, abs and quadriceps." },
+      ],
+      pilates_approach: [
+        "Chair Pilates has 15 sessions in 3 stages of 5 videos: Prepare, Execute, Evolve.",
+        "Prepare, 10 to 20 minutes: posture, spine mobility, supported balance, stretches.",
+        "Execute, 25 to 28 minutes: targeted strengthening of arms, back, abs and quadriceps, with different equipment for each area.",
+        "Evolve, 30 to 45 minutes: unsupported balance, full-body strength, sequences, up to Fluid Flow on the chair, the signature session.",
+      ],
+      sabrina_quote: "Less support, more flow, the whole body in motion.",
+      key_movements: [
+        { name: "Seated warm-up", description: "Settle on the chair and wake up the whole body.", duration: "10 min", linked_session_id: "p11_0" },
+        { name: "Balance with support", description: "Standing behind the chair, hands on the backrest: stability and alignment.", duration: "15 min", linked_session_id: "p11_3" },
+        { name: "Strong back", description: "Strengthen the upper back for an open posture, with the band.", duration: "25 min", linked_session_id: "p11_6" },
+        { name: "Quadriceps · Sit to stand", description: "Strong thighs for getting up and walking with ease.", duration: "25 min", linked_session_id: "p11_8" },
+        { name: "Fluid Flow on the chair", description: "The signature session: the whole program in one flow.", duration: "45 min", linked_session_id: "p11_14" },
+      ],
+      recommended_programs: [
+        { goal: "Prepare", duration_weeks: 2, frequency: 3, label: "Posture, spine and balance" },
+        { goal: "Execute", duration_weeks: 3, frequency: 3, label: "Strengthen each area" },
+        { goal: "Evolve", duration_weeks: 4, frequency: 3, label: "The whole body in motion" },
       ],
     },
   },
