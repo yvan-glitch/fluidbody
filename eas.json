@@ -17,6 +17,13 @@
       "autoIncrement": true,
       "channel": "production"
     },
+    "duo-test": {
+      "extends": "production",
+      "channel": "duo-test",
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.2"
+      }
+    },
     "development-tv": {
       "extends": "development",
       "env": {
