@@ -8,7 +8,8 @@ let ScreenOrientation = null;
 try { ScreenOrientation = require('expo-screen-orientation'); } catch(e) {}
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
-import { T } from '../constants/data';
+import { T, getSeanceMateriel } from '../constants/data';
+import { getSeanceDetails } from '../constants/seanceDetails';
 import { VideoPlaceholderMeduse } from './Meduse';
 import Skeleton from './Skeleton';
 import LiquidGlassCapsule from './LiquidGlassCapsule';
@@ -1086,6 +1087,17 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
   const showWatchPill = !IS_TV && Platform.OS === 'ios' && hrEnabled && !liveData.isConnected && !liveData.isStale && !watch.isActive && !watchPillDismissed && watchGraceOver;
   const hudValueColor = liveData.isStale ? 'rgba(255,255,255,0.45)' : '#ffffff';
 
+  // Lecteur en deux moitiés (06.12.2026, demande Yvan) : sur le grand écran du
+  // Duo tenu en portrait, la pliure traverse l'écran à mi-hauteur. Au lieu de
+  // centrer la vidéo À CHEVAL sur le pli, on la place dans la moitié du haut et
+  // on réserve la moitié du bas aux commandes et au détail de la séance. Idéal
+  // Duo à moitié plié, posé sur le tapis. La vidéo n'y perd rien : en 16:9 elle
+  // tient entièrement dans la moitié haute.
+  const VP_SPLIT = !IS_TV && dims.width >= 600 && dims.height > dims.width;
+  const vpHalf = Math.round(dims.height / 2);
+  const vpDetails = VP_SPLIT && !isInfo && pilier && pilier.key && typeof seanceIndex === 'number' ? getSeanceDetails(pilier.key, seanceIndex, lang) : null;
+  const vpMateriel = VP_SPLIT && !isInfo && pilier && pilier.key && typeof seanceIndex === 'number' ? getSeanceMateriel(pilier.key, seanceIndex, lang) : [];
+
   return (
     <View
       // FIX 25/07 : plus de width/height figés — au lancement (rotation
@@ -1109,7 +1121,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
           key={videoResetKey}
           ref={videoRef}
           source={{ uri }}
-          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: VP_SPLIT ? vpHalf : 0 }}
           resizeMode={videoFill ? ResizeMode.COVER : ResizeMode.CONTAIN}
           shouldPlay={introN <= 0 && preSeanceConfirmed}
           rate={playbackRate}
@@ -1322,6 +1334,34 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
         </View>
       )}
 
+      {VP_SPLIT ? (
+        <View pointerEvents="none" style={{ position: 'absolute', top: vpHalf, left: 0, right: 0, bottom: 0, zIndex: 205, backgroundColor: '#04101a', paddingTop: 22, paddingLeft: 26 + _vpIns.left, paddingRight: 26 + _vpIns.right, opacity: showControls ? 0.35 : 1 }}>
+          {pilier && pilier.label ? (
+            <Text style={{ fontSize: 12, fontWeight: '800', color: '#AEEF4D', letterSpacing: 1.4, textTransform: 'uppercase' }}>{pilier.label}</Text>
+          ) : null}
+          {seance && seance[0] ? (
+            <Text numberOfLines={2} style={{ fontSize: 28, lineHeight: 32, fontWeight: '700', color: '#ffffff', letterSpacing: -0.5, marginTop: 4 }}>{seance[0]}</Text>
+          ) : null}
+          {vpDetails ? <Text numberOfLines={2} style={{ fontSize: 15, lineHeight: 21, color: 'rgba(255,255,255,0.78)', marginTop: 6 }}>{vpDetails.desc}</Text> : null}
+          {vpMateriel.length > 0 ? (
+            <Text style={{ fontSize: 14, fontWeight: '600', color: '#AEEF4D', marginTop: 12 }}>{vpMateriel.join(' · ')}</Text>
+          ) : null}
+          {vpDetails && vpDetails.exercices.length > 0 ? (
+            <View style={{ marginTop: 14 }}>
+              {vpDetails.exercices.slice(0, 5).map(function (ex, k) {
+                return (
+                  <View key={'vpex-' + k} style={{ flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 6 }}>
+                    <Text style={{ width: 24, fontSize: 14, fontWeight: '700', color: '#AEEF4D' }}>{k + 1}</Text>
+                    <Text numberOfLines={2} style={{ flex: 1, fontSize: 15, lineHeight: 20, color: 'rgba(255,255,255,0.92)' }}>{ex}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          ) : (
+            <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.45)', marginTop: 16 }}>{lang === 'fr' ? "Touche l'écran pour afficher les commandes." : 'Tap the screen to show the controls.'}</Text>
+          )}
+        </View>
+      ) : null}
       {!videoLoadFailed && !showControls && (
         <Pressable style={StyleSheet.absoluteFillObject} onPress={() => handleScreenTap(revealControls)} android_ripple={null} />
       )}
@@ -1370,7 +1410,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
             </View>
 
             {hasRealVideo && (
-            <View pointerEvents="box-none" style={[StyleSheet.absoluteFillObject, { justifyContent: 'center', alignItems: 'center' }]}>
+            <View pointerEvents="box-none" style={[StyleSheet.absoluteFillObject, { justifyContent: 'center', alignItems: 'center' }, VP_SPLIT ? { top: vpHalf } : null]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: IS_TV ? 48 : 28 }}>
                 <VideoSkip10Icon
                   reverse
