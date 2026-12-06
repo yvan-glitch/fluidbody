@@ -78,8 +78,68 @@ function probeDuration(url) {
   return parseFloat(out.trim()) || 0;
 }
 
+// 06.12.2026 : les vignettes servaient en 1280 px tirées du MP4 720p, floues
+// sur le grand écran du Duo et sur iPad (la carte du jour demande ~1400 px de
+// haut). On sort maintenant l'image à la taille native de la source, plafonnée
+// à 2560 px de large, sans jamais agrandir.
 function grabFrame(url, t, outFile) {
-  execFileSync('ffmpeg', ['-v', 'error', '-ss', String(t), '-i', url, '-frames:v', '1', '-vf', 'scale=1280:-2', '-q:v', '3', '-y', outFile]);
+  execFileSync('ffmpeg', ['-v', 'error', '-ss', String(t), '-i', url, '-frames:v', '1', '-vf', "scale='min(2560,iw)':-2", '-q:v', '2', '-y', outFile]);
+}
+
+// Meilleure source : le flux HLS de Bunny contient souvent du 1080p ou plus,
+// alors que le MP4 de repli s'arrête à 720p. Le jeton Bunny ne vaut que pour un
+// chemin exact, donc on signe chaque fichier : playlist maître, playlist de la
+// variante la plus haute, puis le seul segment qui contient l'instant voulu.
+// Renvoie { file, offset, height } ou null (on retombe alors sur le MP4 720p).
+async function fetchSigned(p, asText) {
+  const res = await fetch(signBunny(p));
+  if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + p);
+  return asText ? res.text() : Buffer.from(await res.arrayBuffer());
+}
+async function bestHlsSegment(guid, t, tmpDir, id) {
+  try {
+    const master = await fetchSigned(`/${guid}/playlist.m3u8`, true);
+    const lines = master.split(/\r?\n/);
+    let best = null;
+    for (let i = 0; i < lines.length; i++) {
+      const m = /^#EXT-X-STREAM-INF:.*RESOLUTION=(\d+)x(\d+)/.exec(lines[i]);
+      if (!m) continue;
+      let j = i + 1;
+      while (j < lines.length && (!lines[j].trim() || lines[j].startsWith('#'))) j++;
+      const uri = (lines[j] || '').trim();
+      if (!uri || /^https?:/.test(uri)) continue;
+      const h = parseInt(m[2], 10);
+      if (!best || h > best.height) best = { height: h, uri: uri.split('?')[0] };
+    }
+    if (!best || best.height <= 720) return null;
+    const dir = best.uri.includes('/') ? best.uri.slice(0, best.uri.lastIndexOf('/') + 1) : '';
+    const variant = await fetchSigned(`/${guid}/${best.uri}`, true);
+    const vl = variant.split(/\r?\n/);
+    if (vl.some((l) => l.startsWith('#EXT-X-KEY') && !/METHOD=NONE/.test(l))) return null; // flux chiffré
+    let acc = 0;
+    let init = null;
+    for (let i = 0; i < vl.length; i++) {
+      const mi = /^#EXT-X-MAP:.*URI="([^"]+)"/.exec(vl[i]);
+      if (mi) init = mi[1].split('?')[0];
+      const m = /^#EXTINF:([\d.]+)/.exec(vl[i]);
+      if (!m) continue;
+      const dur = parseFloat(m[1]);
+      let j = i + 1;
+      while (j < vl.length && (!vl[j].trim() || vl[j].startsWith('#'))) j++;
+      const seg = (vl[j] || '').trim().split('?')[0];
+      if (seg && !/^https?:/.test(seg) && t < acc + dur) {
+        let buf = await fetchSigned(`/${guid}/${dir}${seg}`, false);
+        if (init) buf = Buffer.concat([await fetchSigned(`/${guid}/${dir}${init}`, false), buf]);
+        const file = path.join(tmpDir, id + '-seg' + (path.extname(seg) || '.ts'));
+        fs.writeFileSync(file, buf);
+        return { file: file, offset: Math.max(0, t - acc), height: best.height };
+      }
+      acc += dur;
+    }
+    return null;
+  } catch (e) {
+    return null;
+  }
 }
 
 (async () => {
@@ -115,7 +175,13 @@ function grabFrame(url, t, outFile) {
       if (t == null) t = Math.round(probeDuration(url) * 0.3);
       if (DRY) { console.log(`  ${r.session_id} → ${t}s`); continue; }
       const out = path.join(tmp, r.session_id + '.jpg');
-      grabFrame(url, t, out);
+      let srcH = 720;
+      const hls = await bestHlsSegment(guid, t, tmp, r.session_id);
+      let done = false;
+      if (hls) {
+        try { grabFrame(hls.file, hls.offset.toFixed(2), out); done = fs.existsSync(out) && fs.statSync(out).size > 0; if (done) srcH = hls.height; } catch (e) { done = false; }
+      }
+      if (!done) grabFrame(url, t, out);
       const buf = fs.readFileSync(out);
       const key = r.session_id + '.jpg';
       const up = await supabase.storage.from('thumbnails').upload(key, buf, { contentType: 'image/jpeg', upsert: true, cacheControl: '31536000' });
@@ -124,7 +190,7 @@ function grabFrame(url, t, outFile) {
       const upd = await supabase.from('video_assets').update({ thumbnail_url: pub, thumbnail_synced_time: r.thumbnail_time ?? null }).eq('session_id', r.session_id);
       if (upd.error) throw upd.error;
       ok += 1;
-      console.log(`  ✓ ${r.session_id} (${t}s, ${Math.round(buf.length / 1024)} KB)`);
+      console.log(`  ✓ ${r.session_id} (${t}s, source ${srcH}p, ${Math.round(buf.length / 1024)} KB)`);
     } catch (e) {
       console.error(`  ✗ ${r.session_id} : ${e.message || e}`);
     }
