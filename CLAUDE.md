@@ -44,11 +44,11 @@ production. Avant un OTA ou un build de prod : `git checkout main`.
 - **Seuils** : >= 600 pt = grand écran (colonne centrée) ; >= 700 pt utiles =
   « Pour toi » en deux colonnes (`DUO_TWO_COL` dans MonCorps.js).
 - **Barre d'onglets** : flottante en bas (apparaît et disparaît au défilement)
-  sur iPhone classique, iPad et Duo déplié en portrait. Quand iOS réserve une
-  colonne à droite pour l'heure (écran externe du Duo, écran interne en
-  paysage), elle devient un rail fin d'icônes sans texte logé dans cette colonne
-  (demande Yvan du 06.12 d'après ses captures). Le 05.12 il avait refusé un rail
-  LARGE avec libellés, à gauche puis à droite : ne pas y revenir.
+  partout en portrait : iPhone classique, iPad, Duo fermé, Duo ouvert en
+  portrait. En PAYSAGE seulement, quand iOS réserve une colonne à droite pour
+  l'heure, elle devient un rail fin d'icônes sans texte logé dans cette colonne.
+  Décisions d'Yvan après tests sur le vrai Duo (06.12) : pas de rail téléphone
+  fermé ; pas de rail large avec libellés (refusé le 05.12).
 - **Onglet Séances** : icône « teaser » (pas la méduse, refusée par Yvan).
 - **Accueil épuré** : la séance du jour d'abord, en grande image sans cadre ;
   cartes de rangées sans contour avec texte sous l'image ; Matériel et promo

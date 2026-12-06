@@ -42,7 +42,12 @@ export function computeLayout(width, height, sideInset) {
   // Historique : le 05.12 Yvan avait refusé un rail large avec libellés, à
   // gauche puis à droite. Celui-ci est différent : fin, sans texte, dans la
   // colonne système.
-  const navRail = NAV_RAIL_ENABLED && sideInset >= RAIL_MIN_INSET;
+  // 06.12.2026 au soir, après test sur le vrai Duo : Yvan ne veut PAS du rail
+  // quand le téléphone est fermé (écran externe, portrait). Là, comme sur le
+  // Duo ouvert en portrait, la barre reste en bas et apparaît/disparaît au
+  // défilement, et le contenu reprend toute la largeur. Le rail ne sert donc
+  // qu'en paysage.
+  const navRail = NAV_RAIL_ENABLED && isLandscape && sideInset >= RAIL_MIN_INSET;
   // Le contenu s'arrête avant la colonne réservée.
   const railInset = navRail ? sideInset : 0;
   const contentWidth = width - railInset;
