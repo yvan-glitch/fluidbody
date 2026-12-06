@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Pressable, Animated, Dimensions, StyleSheet, AppState, Alert, Platform, PanResponder, Easing } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Video, ResizeMode, Audio } from 'expo-av';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 // expo-screen-orientation: native module manquant sur tvOS, lazy require avec fallback
@@ -272,6 +273,11 @@ function VideoPlayPauseIcon({ playing, size = 36 }) {
 // matériel »). Ce n'est pas une séance : ni fréquence cardiaque, ni
 // entraînement Santé, ni minutes d'exercice, ni évaluation d'effort.
 export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang, seanceIndex, isDemo, onDemoLimit, saveHealthKitWorkout, userBirthDate, showHeartRate, isInfo, endAtSec }) {
+  // iPhone Duo (06.12.2026) : sur l'écran externe et en paysage, iOS réserve une
+  // colonne à droite pour l'heure et le Wi-Fi. Les éléments du lecteur ancrés à
+  // droite (anneau de calories, boutons du haut, commandes du bas) se décalent
+  // d'autant pour ne JAMAIS passer sous cette colonne.
+  const _vpIns = useSafeAreaInsets();
   const tr = T[lang] || T['fr'];
 
   // showHeartRate / userBirthDate peuvent venir en prop (override pour tests)
@@ -1245,7 +1251,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
             Apple Watch). Rouge = kcal actives / objectif Bouger, lime =
             progression de la séance. */}
         {liveData.activeKcal != null && liveData.activeKcal > 0 && !showControls && (
-          <View pointerEvents="none" style={{ position: 'absolute', top: 50, right: 16, zIndex: 210 }}>
+          <View pointerEvents="none" style={{ position: 'absolute', top: 50, right: 16 + _vpIns.right, zIndex: 210 }}>
             <GlassView intensity={70} tint="dark" forceDark borderRadius={18} highlight bevel elevated contentStyle={{ padding: 9, alignItems: 'center', justifyContent: 'center' }}>
               <Svg width={56} height={56} viewBox="0 0 44 44">
                 <Circle cx="22" cy="22" r="19" stroke="rgba(255,59,48,0.3)" strokeWidth={3.5} fill="none" />
@@ -1266,7 +1272,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
       )}
 
       {ccEnabled && ccText && (
-        <View pointerEvents="none" style={{ position: 'absolute', bottom: showControls ? 140 : 60, left: 20, right: 20, zIndex: 220, alignItems: 'center' }}>
+        <View pointerEvents="none" style={{ position: 'absolute', bottom: showControls ? 140 : 60, left: 20 + _vpIns.left, right: 20 + _vpIns.right, zIndex: 220, alignItems: 'center' }}>
           <View style={{ backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8, maxWidth: '90%' }}>
             <Text style={{ fontSize: 16, fontWeight: '500', color: '#ffffff', textAlign: 'center', lineHeight: 22 }}>{ccText}</Text>
           </View>
@@ -1340,7 +1346,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
             </View>
 
             {/* Top-right : volume slider + speaker */}
-            <View pointerEvents="box-none" style={{ position: 'absolute', top: 56, right: 16, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View pointerEvents="box-none" style={{ position: 'absolute', top: 56, right: 16 + _vpIns.right, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Pressable
                 onPress={async (e) => {
                   bumpTimer();
@@ -1410,7 +1416,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
             </View>
             )}
 
-            <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: 32, paddingHorizontal: 20 }} pointerEvents="box-none">
+            <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: 32, paddingLeft: 20 + _vpIns.left, paddingRight: 20 + _vpIns.right }} pointerEvents="box-none">
               {hasRealVideo && (
                 <View style={{ alignItems: 'flex-end', marginBottom: 10 }}>
                   <TouchableOpacity onPress={cyclePlaybackRate} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Vitesse de lecture ${playbackRate}x`}>

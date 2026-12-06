@@ -21,6 +21,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createChromeScrollHandler } from '../utils/chromeScroll';
 import { View, Text, ScrollView, Pressable, Animated, Easing, RefreshControl, useWindowDimensions, StyleSheet, Modal, TextInput, Platform } from 'react-native';
+import useLayout from '../hooks/useLayout';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Polyline } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -138,6 +139,18 @@ function MetricRow({ icon, label, value, sub, color }) {
         <Text style={{ fontSize: 16, fontWeight: '700', color: color, letterSpacing: -0.2 }}>{value}</Text>
         {sub ? <Text style={{ fontSize: 11, color: color, opacity: 0.6 }}>{sub}</Text> : null}
       </View>
+    </View>
+  );
+}
+
+// ───────── Tuile ─────────
+// Carte sombre arrondie, titre à l'intérieur. Pas de flou temps réel : ces
+// tuiles vivent dans un ScrollView (règle de performance du 07.07.2026).
+function Tile({ title, children, compact }) {
+  return (
+    <View style={{ borderRadius: 26, backgroundColor: 'rgba(0,12,24,0.58)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.10)', padding: compact ? 14 : 16, overflow: 'hidden' }}>
+      {title ? <Text numberOfLines={1} style={{ fontSize: compact ? 15 : 17, fontWeight: '700', color: '#ffffff', letterSpacing: -0.2, marginBottom: compact ? 8 : 12 }}>{title}</Text> : null}
+      {children}
     </View>
   );
 }
@@ -280,7 +293,11 @@ function GoalEditorSheet({ visible, goals, onClose, onSave, tr, colors }) {
 
 // ───────── Main screen ─────────
 export default function ActivityScreen({ lang, supabase, supaUser, done }) {
-  const SW = useWindowDimensions().width;
+  const _actLay = useLayout();
+  const SW = _actLay.contentWidth;
+  // Grand écran (Duo déplié en paysage, iPad) : la grille passe sur deux colonnes.
+  const ACT_WIDE = SW >= 700;
+  const ACT_RING = Math.max(104, Math.min(160, Math.round(((ACT_WIDE ? SW / 2 : SW) - 60) * 0.40)));
   const tr = T[lang] || T.fr;
   // chromeScroll : masque la barre d'onglets au scroll vers le bas.
   const onChromeScroll = useRef(createChromeScrollHandler()).current;
@@ -633,62 +650,68 @@ export default function ActivityScreen({ lang, supabase, supaUser, done }) {
           </View>
         ) : null}
 
-        {/* Hero — three rings */}
-        <View style={{ alignItems: 'center', marginBottom: 12 }}>
-          <ActivityRings
-            size={Math.min(300, SW - 60)}
-            strokeWidth={22}
-            values={{ move: summary.moveKcal, exercise: summary.exerciseMin, stand: summary.standHours }}
-            goals={goals}
-            onRingPress={function (name) { setShowRingDetail(name); }}
-          />
-        </View>
-
-        {/* Numbers under the rings */}
-        <View style={{ paddingHorizontal: 22, marginBottom: 22 }}>
-          {[
-            { key: 'move', label: tr.activity_ring_move || 'Move', unit: tr.activity_unit_kcal || 'kcal', value: summary.moveKcal, goal: goals.move, color: RING_COLORS.move.glow },
-            { key: 'exercise', label: tr.activity_ring_exercise || 'Exercise', unit: tr.activity_unit_min || 'min', value: summary.exerciseMin, goal: goals.exercise, color: RING_COLORS.exercise.glow },
-            { key: 'stand', label: tr.activity_ring_stand || 'Stand', unit: tr.activity_unit_hrs || 'hrs', value: summary.standHours, goal: goals.stand, color: RING_COLORS.stand.glow },
-          ].map(function (row) {
-            return (
-              <View key={row.key} style={{ flexDirection: 'row', alignItems: 'baseline', paddingVertical: 6 }}>
-                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: row.color, marginRight: 10 }} />
-                <Text style={{ flex: 1, fontSize: 14, fontWeight: '600', color: colors.text }}>{row.label}</Text>
-                <Text style={{ fontSize: 17, fontWeight: '800', color: row.color, letterSpacing: -0.2 }}>
-                  {row.value} <Text style={{ fontWeight: '500', color: colors.textSecondary }}>/ {row.goal} {row.unit}</Text>
-                </Text>
+        {/* Grille de tuiles (06.12.2026, demande Yvan) : une tuile « Anneaux »
+            avec les anneaux à gauche et les trois chiffres à droite, puis de
+            petites tuiles deux par deux (quatre par ligne sur grand écran).
+            Tuiles sombres SANS flou temps réel (règle perf du 07.07). */}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 16 }}>
+          <View style={{ width: ACT_WIDE ? '50%' : '100%', padding: 6 }}>
+            <Tile title={tr.activity_title_rings || (lang === 'fr' ? 'Anneaux' : 'Rings')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <ActivityRings
+                  size={ACT_RING}
+                  strokeWidth={Math.round(ACT_RING * 0.09)}
+                  values={{ move: summary.moveKcal, exercise: summary.exerciseMin, stand: summary.standHours }}
+                  goals={goals}
+                  onRingPress={function (name) { setShowRingDetail(name); }}
+                />
+                <View style={{ flex: 1, marginLeft: 18 }}>
+                  {[
+                    { key: 'move', label: tr.activity_ring_move || 'Move', unit: tr.activity_unit_kcal || 'kcal', value: summary.moveKcal, goal: goals.move, color: RING_COLORS.move.glow },
+                    { key: 'exercise', label: tr.activity_ring_exercise || 'Exercise', unit: tr.activity_unit_min || 'min', value: summary.exerciseMin, goal: goals.exercise, color: RING_COLORS.exercise.glow },
+                    { key: 'stand', label: tr.activity_ring_stand || 'Stand', unit: tr.activity_unit_hrs || 'hrs', value: summary.standHours, goal: goals.stand, color: RING_COLORS.stand.glow },
+                  ].map(function (row) {
+                    return (
+                      <View key={row.key} style={{ marginBottom: 8 }}>
+                        <Text style={{ fontSize: 13, fontWeight: '500', color: colors.text }}>{row.label}</Text>
+                        <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 24, fontWeight: '700', color: row.color, letterSpacing: -0.4 }}>
+                          {row.value}/{row.goal} <Text style={{ fontSize: 14, fontWeight: '800', textTransform: 'uppercase' }}>{row.unit}</Text>
+                        </Text>
+                      </View>
+                    );
+                  })}
+                </View>
               </View>
-            );
-          })}
+            </Tile>
+          </View>
+          <View style={{ width: ACT_WIDE ? '50%' : '100%', flexDirection: 'row', flexWrap: 'wrap' }}>
+            {[
+              { key: 'steps', label: tr.activity_steps || 'Steps', value: details.steps.toLocaleString(localeFromLang(lang)), unit: '', color: '#AEEF4D' },
+              { key: 'distance', label: tr.activity_distance || 'Distance', value: details.distanceKm.toFixed(2), unit: 'km', color: '#35D6E8' },
+              { key: 'kcal', label: tr.activity_total_kcal || 'Total calories', value: String(details.totalKcal), unit: 'kcal', color: RING_COLORS.move.glow },
+              { key: 'hr', label: (tr.activity_avg_hr || 'Avg HR') + ' / ' + (tr.activity_max_hr || 'Max HR'), value: (details.avgHr || '-') + ' / ' + (details.maxHr || '-'), unit: 'bpm', color: '#FF8FA8' },
+              { key: 'flights', label: tr.activity_flights || 'Flights', value: String(details.flights), unit: '', color: '#C3B4FF' },
+            ].map(function (m, idx, arr) {
+              // 5 tuiles : la dernière prend toute la largeur pour finir la grille.
+              const last = idx === arr.length - 1 && arr.length % 2 === 1;
+              return (
+                <View key={m.key} style={{ width: last ? '100%' : '50%', padding: 6 }}>
+                  <Tile title={m.label} compact>
+                    <Text style={{ fontSize: 12, color: colors.textSecondary, marginBottom: 2 }}>{isToday ? (lang === 'fr' ? "Aujourd'hui" : 'Today') : ' '}</Text>
+                    <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 28, fontWeight: '600', color: m.color, letterSpacing: -0.6 }}>
+                      {m.value}{m.unit ? <Text style={{ fontSize: 15, fontWeight: '800', textTransform: 'uppercase' }}>{' ' + m.unit}</Text> : null}
+                    </Text>
+                  </Tile>
+                </View>
+              );
+            })}
+          </View>
         </View>
 
-        {/* Détails du jour */}
-        <View style={{ paddingHorizontal: 22, marginBottom: 16 }}>
-          <Text style={{ fontSize: 11, fontWeight: '700', color: colors.textSecondary, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 10 }}>
-            {tr.activity_card_details || 'Today\'s details'}
-          </Text>
-          <GlassCard padding={6}>
-            <View style={{ paddingHorizontal: 10 }}>
-              <MetricRow icon="steps" label={tr.activity_steps || 'Steps'} value={details.steps.toLocaleString(localeFromLang(lang))} color={colors.text} />
-              <View style={{ height: 1, backgroundColor: colors.hairline }} />
-              <MetricRow icon="distance" label={tr.activity_distance || 'Distance'} value={details.distanceKm.toFixed(2) + ' km'} color={colors.text} />
-              <View style={{ height: 1, backgroundColor: colors.hairline }} />
-              <MetricRow icon="flights" label={tr.activity_flights || 'Flights'} value={String(details.flights)} color={colors.text} />
-              <View style={{ height: 1, backgroundColor: colors.hairline }} />
-              <MetricRow icon="flame" label={tr.activity_total_kcal || 'Total calories'} value={details.totalKcal + ' kcal'} color={colors.text} />
-              <View style={{ height: 1, backgroundColor: colors.hairline }} />
-              <MetricRow icon="heart" label={(tr.activity_avg_hr || 'Avg HR') + ' / ' + (tr.activity_max_hr || 'Max HR')} value={(details.avgHr || '-') + ' / ' + (details.maxHr || '-')} sub="bpm" color={colors.text} />
-            </View>
-          </GlassCard>
-        </View>
-
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 16, alignItems: 'flex-start' }}>
         {/* Séances FluidBody */}
-        <View style={{ paddingHorizontal: 22, marginBottom: 16 }}>
-          <Text style={{ fontSize: 11, fontWeight: '700', color: colors.textSecondary, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 10 }}>
-            {tr.activity_seances_today || 'FluidBody sessions'}
-          </Text>
-          <GlassCard padding={14}>
+        <View style={{ width: ACT_WIDE ? '50%' : '100%', padding: 6 }}>
+          <Tile title={tr.activity_seances_today || 'FluidBody sessions'}>
             {workouts.length === 0 ? (
               <Text style={{ fontSize: 13, color: colors.textSecondary, fontStyle: 'italic', textAlign: 'center', paddingVertical: 18 }}>
                 {tr.activity_no_seance || 'No session today'}
@@ -712,15 +735,12 @@ export default function ActivityScreen({ lang, supabase, supaUser, done }) {
                 );
               })
             )}
-          </GlassCard>
+          </Tile>
         </View>
 
         {/* Semaine — 7 jours en mini-rings */}
-        <View style={{ paddingHorizontal: 22, marginBottom: 16 }}>
-          <Text style={{ fontSize: 11, fontWeight: '700', color: colors.textSecondary, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 10 }}>
-            {tr.activity_week || 'This week'}
-          </Text>
-          <GlassCard padding={14}>
+        <View style={{ width: ACT_WIDE ? '50%' : '100%', padding: 6 }}>
+          <Tile title={tr.activity_week || 'This week'}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               {(tr.activity_dow_short || ['M','T','W','T','F','S','S']).map(function (dow, i) {
                 const day = last7History[i] || { moveKcal: 0, exerciseMin: 0, standHours: 0 };
@@ -744,15 +764,12 @@ export default function ActivityScreen({ lang, supabase, supaUser, done }) {
                 );
               })}
             </View>
-          </GlassCard>
+          </Tile>
         </View>
 
         {/* Tendances 30j */}
-        <View style={{ paddingHorizontal: 22, marginBottom: 18 }}>
-          <Text style={{ fontSize: 11, fontWeight: '700', color: colors.textSecondary, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 10 }}>
-            {tr.activity_trends || 'Trends · 30 days'}
-          </Text>
-          <GlassCard padding={14}>
+        <View style={{ width: ACT_WIDE ? '50%' : '100%', padding: 6 }}>
+          <Tile title={tr.activity_trends || 'Trends · 30 days'}>
             {[
               { label: tr.activity_ring_move || 'Move', data: trends30.move, color: RING_COLORS.move.glow, max: goals.move },
               { label: tr.activity_ring_exercise || 'Exercise', data: trends30.exercise, color: RING_COLORS.exercise.glow, max: goals.exercise },
@@ -770,15 +787,12 @@ export default function ActivityScreen({ lang, supabase, supaUser, done }) {
                 </View>
               );
             })}
-          </GlassCard>
+          </Tile>
         </View>
 
         {/* Badges (achievements) */}
-        <View style={{ paddingHorizontal: 22, marginBottom: 18 }}>
-          <Text style={{ fontSize: 11, fontWeight: '700', color: colors.textSecondary, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 10 }}>
-            {tr.activity_badges || 'Badges'}
-          </Text>
-          <GlassCard padding={14}>
+        <View style={{ width: ACT_WIDE ? '50%' : '100%', padding: 6 }}>
+          <Tile title={tr.activity_badges || 'Badges'}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
               {ACHIEVEMENTS.map(function (a) {
                 const unlocked = unlockedIds.indexOf(a.id) !== -1;
@@ -815,7 +829,9 @@ export default function ActivityScreen({ lang, supabase, supaUser, done }) {
                 return (isFrLang ? 'Débloqués · ' : 'Unlocked · ') + unlockedIds.length + ' / ' + ACHIEVEMENTS.length;
               })()}
             </Text>
-          </GlassCard>
+          </Tile>
+        </View>
+
         </View>
 
         {/* Footer — Modifier mes objectifs */}
