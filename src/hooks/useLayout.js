@@ -19,26 +19,32 @@
 
 import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const REGULAR_WIDTH = 600;      // seuil « regular » horizontal
-export const RAIL_WIDTH = 84;          // largeur du rail de navigation en verre
+export const RAIL_WIDTH = 50;          // largeur maxi du rail d'icônes en verre
 export const RAIL_MARGIN = 16;         // marge entre le bord et le rail
-export const NAV_RAIL_ENABLED = false;   // voir computeLayout
+export const NAV_RAIL_ENABLED = true;    // voir computeLayout
+export const RAIL_MIN_INSET = 36;       // largeur mini de la colonne système pour y loger le rail
 export const READABLE_MAX = 720;       // largeur max d'une colonne de lecture
 
-export function computeLayout(width, height) {
+export function computeLayout(width, height, sideInset) {
+  sideInset = sideInset || 0;
   const isRegularWidth = width >= REGULAR_WIDTH;
   const isRegularHeight = height >= REGULAR_WIDTH;
   const isLandscape = width > height;
-  // Rail latéral : assez de place ET fenêtre plus large que haute.
-  // Décision Yvan (05.12.2026) : PAS de rail latéral. Il a testé le rail à
-  // gauche puis à droite sur le Duo et préfère la barre flottante en bas, qui
-  // apparaît et disparaît au défilement, dans toutes les positions. Le code du
-  // rail reste dans CustomTabBar (App.js) : remettre NAV_RAIL_ENABLED à true
-  // pour le réactiver.
-  const navRail = NAV_RAIL_ENABLED && isRegularWidth && isLandscape;
-  // Place prise par le rail, affiché à DROITE (contenu à réduire d'autant).
-  const railInset = navRail ? RAIL_MARGIN + RAIL_WIDTH + 12 : 0;
+  // Rail latéral (06.12.2026, demande Yvan d'après ses captures du Duo) : quand
+  // iOS réserve une colonne sur le côté droit pour l'heure et le Wi-Fi (écran
+  // externe du Duo, écran interne en paysage), la barre d'onglets devient un
+  // rail fin d'icônes logé DANS cette colonne, sous l'heure. Il ne prend donc
+  // aucune place au contenu. Sans colonne réservée (iPhone classique, iPad, Duo
+  // déplié en portrait), la barre flottante reste en bas.
+  // Historique : le 05.12 Yvan avait refusé un rail large avec libellés, à
+  // gauche puis à droite. Celui-ci est différent : fin, sans texte, dans la
+  // colonne système.
+  const navRail = NAV_RAIL_ENABLED && sideInset >= RAIL_MIN_INSET;
+  // Le contenu s'arrête avant la colonne réservée.
+  const railInset = navRail ? sideInset : 0;
   const contentWidth = width - railInset;
   // Colonnes : 2 dès que la zone de contenu dépasse ~ 2 cartes confortables.
   const columns = contentWidth >= 1000 ? 3 : contentWidth >= REGULAR_WIDTH ? 2 : 1;
@@ -62,5 +68,7 @@ export function computeLayout(width, height) {
 
 export default function useLayout() {
   const { width, height } = useWindowDimensions();
-  return useMemo(function() { return computeLayout(width, height); }, [width, height]);
+  const insets = useSafeAreaInsets();
+  const side = insets.right;
+  return useMemo(function() { return computeLayout(width, height, side); }, [width, height, side]);
 }

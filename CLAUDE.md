@@ -43,9 +43,12 @@ production. Avant un OTA ou un build de prod : `git checkout main`.
   lecteur, écrans secondaires).
 - **Seuils** : >= 600 pt = grand écran (colonne centrée) ; >= 700 pt utiles =
   « Pour toi » en deux colonnes (`DUO_TWO_COL` dans MonCorps.js).
-- **Barre d'onglets : toujours en bas**, qui apparaît et disparaît au
-  défilement. Décision Yvan : pas de rail latéral (testé à gauche et à droite,
-  refusé). Le code du rail dort derrière `NAV_RAIL_ENABLED = false`.
+- **Barre d'onglets** : flottante en bas (apparaît et disparaît au défilement)
+  sur iPhone classique, iPad et Duo déplié en portrait. Quand iOS réserve une
+  colonne à droite pour l'heure (écran externe du Duo, écran interne en
+  paysage), elle devient un rail fin d'icônes sans texte logé dans cette colonne
+  (demande Yvan du 06.12 d'après ses captures). Le 05.12 il avait refusé un rail
+  LARGE avec libellés, à gauche puis à droite : ne pas y revenir.
 - **Onglet Séances** : icône « teaser » (pas la méduse, refusée par Yvan).
 - **Accueil épuré** : la séance du jour d'abord, en grande image sans cadre ;
   cartes de rangées sans contour avec texte sous l'image ; Matériel et promo

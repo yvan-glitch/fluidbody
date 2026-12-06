@@ -321,13 +321,15 @@ const CustomTabBar = memo(function CustomTabBar({ state, descriptors, navigation
   const rail = layout.navRail;
   const tabCount = state.routes.length;
   const BAR_H = 60;
-  const ITEM_H = 68;
+  const ITEM_H = 52;
+  // Rail : logé dans la colonne réservée à droite, jamais plus large qu'elle.
+  const railW = Math.max(40, Math.min(RAIL_WIDTH, layout.railInset - 10));
   const pad = 5;
   const barW = Math.min(layout.width - 40, 480);
   const step = rail ? ITEM_H : barW / tabCount;
-  const pillW = rail ? RAIL_WIDTH - pad * 2 : step - pad * 2;
+  const pillW = rail ? railW - pad * 2 : step - pad * 2;
   const pillH = rail ? ITEM_H - pad * 2 : 50;
-  const pillR = rail ? 22 : pillH / 2;
+  const pillR = pillH / 2;
   const railH = tabCount * ITEM_H;
 
   const indicator = useRef(new Animated.Value(state.index * step + pad)).current;
@@ -380,7 +382,7 @@ const CustomTabBar = memo(function CustomTabBar({ state, descriptors, navigation
   })).current;
 
   const containerStyle = rail
-    ? { position: 'absolute', right: RAIL_MARGIN, top: Math.max(insets.top + 12, Math.min(layout.height - railH - 16, (layout.height - railH) / 2 + 36)), width: RAIL_WIDTH, height: railH, zIndex: 1000 }
+    ? { position: 'absolute', right: Math.max(4, (layout.railInset - railW) / 2), bottom: Math.max(insets.bottom, 12) + 12, width: railW, height: railH, zIndex: 1000 }
     : { position: 'absolute', bottom: 24, left: (layout.width - barW) / 2, width: barW, height: BAR_H, zIndex: 1000, transform: [{ translateY: chromeTranslateY }] };
 
   return (
@@ -393,7 +395,7 @@ const CustomTabBar = memo(function CustomTabBar({ state, descriptors, navigation
     <Animated.View style={containerStyle} {...panResponder.panHandlers}>
       <GlassView
         intensity={80}
-        borderRadius={rail ? RAIL_WIDTH / 2 : BAR_H / 2}
+        borderRadius={rail ? railW / 2 : BAR_H / 2}
         elevated
         contentStyle={{ height: rail ? railH : BAR_H }}
       >
@@ -419,10 +421,10 @@ const CustomTabBar = memo(function CustomTabBar({ state, descriptors, navigation
               accessibilityRole="tab"
               accessibilityLabel={route.name}
               accessibilityState={isFocused ? { selected: true } : undefined}
-              style={rail ? { width: RAIL_WIDTH, height: ITEM_H, alignItems: 'center', justifyContent: 'center' } : { flex: 1, alignItems: 'center', justifyContent: 'center', height: BAR_H }}
+              style={rail ? { width: railW, height: ITEM_H, alignItems: 'center', justifyContent: 'center' } : { flex: 1, alignItems: 'center', justifyContent: 'center', height: BAR_H }}
             >
               {IconComp && IconComp({ color: color, size: rail ? 22 : 20, focused: isFocused })}
-              <Text numberOfLines={1} style={{ fontSize: rail ? 11 : 10, fontWeight: '600', color: color, marginTop: rail ? 4 : 2, letterSpacing: 0.2 }}>{route.name}</Text>
+              {rail ? null : <Text numberOfLines={1} style={{ fontSize: 10, fontWeight: '600', color: color, marginTop: 2, letterSpacing: 0.2 }}>{route.name}</Text>}
             </TouchableOpacity>
           );
         })}
