@@ -102,6 +102,7 @@ const PROG_IMAGES = {
   // backdrop "monde"
 
 import useLayout from '../hooks/useLayout';
+import { getSeanceDetails } from '../constants/seanceDetails';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const { width: SW, height: SH } = Dimensions.get('window');
 const IS_IPAD = SW >= 768;
@@ -475,6 +476,11 @@ function PilierPanel({ pilier, done, onToggle, onClose, lang, isRecommended, isS
   const tr = T[lang] || T['fr'];
   useCatalogVersion(); // re-render quand la liste des vidéos remote arrive
   useSeanceThumbnailsVersion(); // re-render quand les vignettes vidéo arrivent
+  // Écran en deux volets (06.12.2026) sur grand écran en largeur (Duo déplié en
+  // paysage, iPad) : à gauche le module et la prochaine séance avec son bouton,
+  // à droite la liste des séances. Sur téléphone, rien ne change.
+  const _ppLay = useLayout();
+  const PP_SPLIT = !IS_TV && _ppLay.contentWidth >= 700;
   const seances = getSeances(lang)[pilier.key] || [];
   // Phase 1 (07.10.2026) : numérotation 01, 02… des SÉANCES PRATIQUES
   // visibles (la théorie Comprendre/Ressentir occupe les premiers index du
@@ -489,6 +495,10 @@ function PilierPanel({ pilier, done, onToggle, onClose, lang, isRecommended, isS
   practicalIdxs.forEach(function(i, n) { practicalNum[i] = n + 1; });
   const practicalTotal = practicalIdxs.length;
   const doneCount = practicalIdxs.filter(function(i) { return done && (done[i] === true || done[i] === 'true'); }).length;
+  // Prochaine séance à proposer dans le volet gauche : la première pas encore
+  // faite parmi les séances visibles, sinon la première de la liste.
+  const _ppNotDone = practicalIdxs.filter(function(i) { return !(done && (done[i] === true || done[i] === 'true')); });
+  const ppNextIdx = _ppNotDone.length > 0 ? _ppNotDone[0] : (practicalIdxs.length > 0 ? practicalIdxs[0] : null);
   const [activeVideo, setActiveVideo] = useState(null);
   const [showCelebration, setShowCelebration] = useState(false);
   // Remember the seance that just finished so the share card has its data
@@ -637,15 +647,15 @@ function PilierPanel({ pilier, done, onToggle, onClose, lang, isRecommended, isS
       {/* Layout : sur iPhone \u2192 header empil\u00E9 + ScrollView pleine largeur.
           Sur Apple TV \u2192 header en colonne gauche (~38% largeur) avec
           pilier en hero, ScrollView en colonne droite (~62%). */}
-      <View style={{ flex: 1, flexDirection: IS_TV ? 'row' : 'column', zIndex: 3 }}>
+      <View style={{ flex: 1, flexDirection: (IS_TV || PP_SPLIT) ? 'row' : 'column', zIndex: 3 }}>
       <View style={{
-        paddingTop: IS_TV ? 90 : 54,
+        paddingTop: IS_TV ? 90 : (PP_SPLIT ? 26 : 54),
         paddingHorizontal: IS_TV ? 60 : 22,
         paddingBottom: 10,
-        width: IS_TV ? '38%' : undefined,
+        width: IS_TV ? '38%' : (PP_SPLIT ? '44%' : undefined),
         justifyContent: IS_TV ? 'flex-start' : undefined,
       }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: IS_TV ? 'flex-start' : 'flex-end', marginBottom: IS_TV ? 24 : 10 }}>
+        <View style={{ display: PP_SPLIT ? 'none' : 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: IS_TV ? 'flex-start' : 'flex-end', marginBottom: IS_TV ? 24 : 10 }}>
           <Text style={{ fontSize: IS_TV ? 28 : 22, fontWeight: '900', color: '#ffffff', letterSpacing: -0.2 }}>FLUIDBODY<AnimatedPlus style={{ marginLeft: 8, fontWeight: '900', color: '#AEEF4D', fontSize: IS_TV ? 34 : 28 }}>+</AnimatedPlus></Text>
         </View>
         <FocusableCard
@@ -674,8 +684,56 @@ function PilierPanel({ pilier, done, onToggle, onClose, lang, isRecommended, isS
         <View style={{ height: IS_TV ? 5 : 3, backgroundColor: 'rgba(0,200,240,0.1)', borderRadius: 2, marginTop: IS_TV ? 18 : 10, overflow: 'hidden', flexDirection: 'row' }}>
           <View style={{ height: IS_TV ? 5 : 3, flex: practicalTotal > 0 ? Math.min(1, doneCount / practicalTotal) : 0, backgroundColor: pilier.color, borderRadius: 2 }} />
         </View>
+        {PP_SPLIT && ppNextIdx != null ? (function() {
+          const ns = seances[ppNextIdx] || [];
+          const det = getSeanceDetails(pilier.key, ppNextIdx, lang);
+          const mat = getSeanceMateriel(pilier.key, ppNextIdx, lang);
+          const isFr = lang === 'fr';
+          const nLocked = !canAccessSeanceIndex(ppNextIdx, isSubscriber, pilier.key);
+          const nNoVideo = !hasVideo(pilier.key, ppNextIdx);
+          return (
+            <ScrollView style={{ flex: 1, marginTop: 14 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
+              <View style={{ height: 150, borderRadius: 24, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.06)' }}>
+                <Image source={getSeanceVisual(pilier.key, ppNextIdx)} contentFit="cover" transition={200} cachePolicy="memory-disk" recyclingKey={'pp-next-' + pilier.key + '-' + ppNextIdx} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+              </View>
+              <Text style={{ fontSize: 11, fontWeight: '800', color: '#AEEF4D', letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 14 }}>{isFr ? 'Ta prochaine séance' : 'Your next session'}</Text>
+              <Text numberOfLines={2} style={{ fontSize: 24, lineHeight: 28, fontWeight: '700', color: '#ffffff', letterSpacing: -0.4, marginTop: 4 }}>{ns[0]}</Text>
+              <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.75)', marginTop: 3 }}>{getRealDurationLabel(pilier.key, ppNextIdx, ns[1]) + ' · ' + (tr.etapes[ns[2]] || ns[2])}</Text>
+              {det ? <Text style={{ fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.85)', marginTop: 8 }}>{det.desc}</Text> : null}
+              <TouchableOpacity
+                onPress={function() { if (nNoVideo) return; tryOpenSeance(ppNextIdx); }}
+                activeOpacity={0.85}
+                disabled={nNoVideo}
+                accessibilityRole="button"
+                style={{ marginTop: 14, minHeight: 50, borderRadius: 25, backgroundColor: nNoVideo ? 'rgba(255,255,255,0.14)' : '#AEEF4D', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, paddingHorizontal: 18 }}
+              >
+                {nLocked && !nNoVideo ? <Icon name="lock" size={15} color="#000000" strokeWidth={2.2} /> : null}
+                <Text style={{ fontSize: 16, fontWeight: '800', color: nNoVideo ? 'rgba(255,255,255,0.7)' : '#000000' }}>{nNoVideo ? (isFr ? 'Bientôt disponible' : 'Coming soon') : (isFr ? "C'est parti !" : "Let's go!")}</Text>
+              </TouchableOpacity>
+              {mat.length > 0 ? (
+                <View style={{ marginTop: 18 }}>
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: 'rgba(255,255,255,0.55)', letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 6 }}>{isFr ? 'Matériel' : 'Equipment'}</Text>
+                  <Text style={{ fontSize: 14, color: '#ffffff', fontWeight: '600' }}>{mat.join(' · ')}</Text>
+                </View>
+              ) : null}
+              {det && det.exercices.length > 0 ? (
+                <View style={{ marginTop: 18 }}>
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: 'rgba(255,255,255,0.55)', letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 4 }}>Exercices clés</Text>
+                  {det.exercices.map(function(ex, k) {
+                    return (
+                      <View key={'ex-' + k} style={{ flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 7, borderBottomWidth: k === det.exercices.length - 1 ? 0 : StyleSheet.hairlineWidth, borderBottomColor: 'rgba(255,255,255,0.18)' }}>
+                        <Text style={{ width: 22, fontSize: 13, fontWeight: '700', color: '#AEEF4D' }}>{k + 1}</Text>
+                        <Text style={{ flex: 1, fontSize: 14, lineHeight: 19, color: 'rgba(255,255,255,0.92)' }}>{ex}</Text>
+                      </View>
+                    );
+                  })}
+                </View>
+              ) : null}
+            </ScrollView>
+          );
+        })() : null}
       </View>
-      <ScrollView style={{ flex: 1, paddingHorizontal: IS_TV ? 40 : 16 }} contentContainerStyle={{ paddingTop: IS_TV ? 90 : 0, paddingRight: IS_TV ? 40 : 0 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1, paddingHorizontal: IS_TV ? 40 : 16 }} contentContainerStyle={{ paddingTop: IS_TV ? 90 : (PP_SPLIT ? 26 : 0), paddingRight: IS_TV ? 40 : 0 }} showsVerticalScrollIndicator={false}>
         {(function() {
         // PERF (2026-07-23) : l'en-tête de section était calculé via une
         // boucle arrière O(n) par item (O(n²) au total, à chaque render).
