@@ -41,6 +41,7 @@ export function isHidingUnfilmed() { return HIDE_UNFILMED && !adminSeeAll; }
 const CACHE_KEY = 'fluid_video_sessions_v1';
 const DATES_KEY = 'fluid_video_dates_v1';
 const PLACES_KEY = 'fluid_video_places_v1';
+const STARTS_KEY = 'fluid_video_starts_v1';
 const FETCH_TIMEOUT_MS = 8000;
 
 // --- Source 1 : flags du bundle -------------------------------------------
@@ -116,6 +117,18 @@ function applyRemotePlaces(map) {
 export function getVideoPlace(pilierKey, idx) {
   return remotePlaces[pilierKey + '_' + idx] || null;
 }
+// Début de lecture (video_assets.start_sec, 07.12.2026) : { session_id: 3.2 }.
+// Secondes à sauter au début du fichier (logo d'intro des anciens montages).
+// Lu par VideoPlayer ; 0 si inconnu, donc sans effet tant que rien n'est saisi.
+let remoteStarts = {};
+function applyRemoteStarts(map) {
+  if (!map || typeof map !== 'object') return;
+  remoteStarts = map;
+}
+export function getVideoStartSec(pilierKey, idx) {
+  const v = Number(remoteStarts[pilierKey + '_' + idx]);
+  return isFinite(v) && v > 0 && v < 120 ? v : 0;
+}
 // [{ place, ids: [...] }] pour les lieux qui comptent au moins `min` vidéos
 // de piliers, le lieu le plus fourni d'abord. Pur.
 export function groupByPlace(places, min) {
@@ -148,6 +161,8 @@ export async function primeCatalogVisibility() {
     if (rawDates) applyRemoteDates(JSON.parse(rawDates));
     const rawPlaces = await AsyncStorage.getItem(PLACES_KEY);
     if (rawPlaces) applyRemotePlaces(JSON.parse(rawPlaces));
+    const rawStarts = await AsyncStorage.getItem(STARTS_KEY);
+    if (rawStarts) applyRemoteStarts(JSON.parse(rawStarts));
   } catch (e) {}
   // 2. Refresh réseau best-effort.
   if (!supabase) return;
@@ -159,7 +174,11 @@ export async function primeCatalogVisibility() {
     // qu'elle n'est pas poussée, la requête échoue et on retombe sur
     // session_id seul (pas de rangée « Nouveautés », rien d'autre ne change).
     // Même principe pour `location` (migration 20261122180000).
-    let res = await Promise.race([supabase.from('video_assets').select('session_id, created_at, location'), timeoutP]);
+    // Et pour `start_sec` (migration 20261207103500).
+    let res = await Promise.race([supabase.from('video_assets').select('session_id, created_at, location, start_sec'), timeoutP]);
+    if (!res || res.error || !Array.isArray(res.data)) {
+      res = await Promise.race([supabase.from('video_assets').select('session_id, created_at, location'), timeoutP]);
+    }
     if (!res || res.error || !Array.isArray(res.data)) {
       res = await Promise.race([supabase.from('video_assets').select('session_id, created_at'), timeoutP]);
     }
@@ -183,6 +202,12 @@ export async function primeCatalogVisibility() {
         data.forEach(function (r) { if (r && r.session_id && r.location) places[r.session_id] = String(r.location).trim(); });
         applyRemotePlaces(places);
         try { await AsyncStorage.setItem(PLACES_KEY, JSON.stringify(places)); } catch (e) {}
+      }
+      if (data.length > 0 && data[0] && 'start_sec' in data[0]) {
+        const starts = {};
+        data.forEach(function (r) { const v = r && Number(r.start_sec); if (r && r.session_id && isFinite(v) && v > 0) starts[r.session_id] = v; });
+        applyRemoteStarts(starts);
+        try { await AsyncStorage.setItem(STARTS_KEY, JSON.stringify(starts)); } catch (e) {}
       }
     }
   } catch (e) {}

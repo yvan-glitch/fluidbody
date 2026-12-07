@@ -47,7 +47,7 @@ function PulsingHeart({ bpm, isLive, size = 19 }) {
 }
 import { GlassView, GlassButton, GLASS_RADII, GLASS_EASING, GLASS_DURATIONS } from './ui';
 import { getSignedVideoUrl, buildSessionId } from '../utils/videoUrl';
-import { hasVideo as hasCatalogVideo } from '../utils/catalogVisibility';
+import { hasVideo as hasCatalogVideo, getVideoStartSec } from '../utils/catalogVisibility';
 import { breadcrumb } from '../utils/breadcrumb';
 import { hapticLight } from '../utils';
 import { saveVideoDurationMin } from '../utils/videoDurations';
@@ -387,7 +387,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
     setScrubRatio(null);
     const dur = lastStatusRef.current && lastStatusRef.current.durationMillis;
     if (r != null && dur) {
-      try { videoRef.current?.setPositionAsync(r * dur); } catch (e) {}
+      try { seekTo(r * dur); } catch (e) {}
     }
   }
   // ── Double-tap → vidéo plein écran (retour Yvan 25/07) ──
@@ -516,7 +516,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
 
   useEffect(function() {
     if (ccEnabled && ccCues.length > 0 && status.positionMillis != null) {
-      setCcText(getCurrentCue(ccCues, status.positionMillis));
+      setCcText(getCurrentCue(ccCues, status.positionMillis + startMs));
     } else { setCcText(null); }
   }, [status.positionMillis, ccEnabled, ccCues]);
 
@@ -659,9 +659,61 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
   // `endAtSec` (14.11.2026) : coupe la vidéo à cette seconde sans toucher au
   // fichier Bunny. Le statut est réécrit (durée = point de coupe) : barre de
   // progression, minuteur, scrubbing et reprise suivent donc la durée coupée.
+  // Début de lecture (07.12.2026) : `video_assets.start_sec` = secondes à
+  // sauter au début du fichier (logo d'intro des anciens montages, demande
+  // d'Yvan : Sabrina doit apparaître dès la fin du 3, 2, 1). Même principe
+  // que la coupe de fin : le statut est réécrit (position et durée comptées
+  // à partir du point de départ), donc barre, minuteur, reprise et effort
+  // suivent sans rien savoir du décalage. Tout seek passe par `seekTo`, qui
+  // rajoute le décalage. Figé au montage pour ne pas bouger en cours de lecture.
+  const startMsRef = useRef(null);
+  if (startMsRef.current === null) {
+    let st = 0;
+    try { if (!isInfo && pilier && pilier.key != null && seanceIndex != null) st = Math.round(getVideoStartSec(pilier.key, seanceIndex) * 1000); } catch (e) { st = 0; }
+    startMsRef.current = st > 0 ? st : 0;
+  }
+  const startMs = startMsRef.current;
+  const startSeekRef = useRef(0); // horodatage du dernier saut initial demandé
+  const startTriesRef = useRef(0);
+  const [startReady, setStartReady] = useState(startMs === 0);
+  // Filet de sécurité : la vidéo ne reste jamais masquée plus de 2,5 s.
+  useEffect(function () {
+    if (startReady) return undefined;
+    const t = setTimeout(function () { setStartReady(true); }, 2500);
+    return function () { clearTimeout(t); };
+  }, [startReady]);
+  function seekTo(ms) {
+    const v = videoRef.current;
+    if (!v) return Promise.resolve();
+    return v.setPositionAsync(Math.max(0, ms || 0) + startMs, startMs ? { toleranceMillisBefore: 0, toleranceMillisAfter: 0 } : undefined);
+  }
   const endAtMs = endAtSec > 0 ? Math.round(endAtSec * 1000) : 0;
   const cutPausedRef = useRef(false);
   function onPlaybackStatusUpdate(s) {
+    if (startMs && s && s.isLoaded && s.durationMillis > startMs + 5000) {
+      const rawPos = s.positionMillis || 0;
+      if (rawPos < startMs - 400 && startTriesRef.current < 8) {
+        // Avant le point de départ (chargement, ou retour au tout début) :
+        // on saute le logo. Saut exact (tolérance 0), une demande au plus
+        // toutes les 800 ms et 8 essais au maximum : si le lecteur refuse,
+        // on montre la vidéo telle quelle plutôt que de la faire bégayer.
+        const now = Date.now();
+        if (now - startSeekRef.current > 800) {
+          startSeekRef.current = now;
+          startTriesRef.current += 1;
+          try { videoRef.current?.setPositionAsync(startMs, { toleranceMillisBefore: 0, toleranceMillisAfter: 0 }); } catch (e) {}
+        }
+      } else if (!startReady) {
+        setStartReady(true);
+      }
+      s = Object.assign({}, s, {
+        durationMillis: s.durationMillis - startMs,
+        positionMillis: Math.max(0, rawPos - startMs),
+        playableDurationMillis: s.playableDurationMillis != null ? Math.max(0, s.playableDurationMillis - startMs) : s.playableDurationMillis,
+      });
+    } else if (startMs && s && s.isLoaded && !startReady) {
+      setStartReady(true); // vidéo trop courte pour le décalage : on l'ignore
+    }
     if (endAtMs && s && s.isLoaded && s.durationMillis > endAtMs) {
       const reached = (s.positionMillis || 0) >= endAtMs;
       const rawPlaying = !!s.isPlaying;
@@ -725,7 +777,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
       try { saveVideoDurationMin(pilier.key, seanceIndex, s.durationMillis); } catch (e) {}
       loadVideoResume(pilier.key, seanceIndex, uriRef.current, s.durationMillis).then((pos) => {
         if (pos != null && videoRef.current) {
-          videoRef.current.setPositionAsync(pos).then(() => {
+          seekTo(pos).then(() => {
             setResumeHint(pos);
             revealControls();
             setTimeout(() => setResumeHint(null), 2800);
@@ -744,7 +796,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
     if (status.isPlaying) { videoRef.current?.pauseAsync(); }
     else if (endAtMs && (status.positionMillis || 0) >= endAtMs - 250) {
       // Arrivé à la coupe : « lecture » relance depuis le début.
-      try { videoRef.current?.setPositionAsync(0).then(function () { videoRef.current?.playAsync(); }); } catch (e) {}
+      try { seekTo(0).then(function () { videoRef.current?.playAsync(); }); } catch (e) {}
     }
     else { videoRef.current?.playAsync(); }
     bumpTimer();
@@ -1121,7 +1173,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
           key={videoResetKey}
           ref={videoRef}
           source={{ uri }}
-          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: VP_SPLIT ? vpHalf : 0 }}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: VP_SPLIT ? vpHalf : 0, opacity: startReady ? 1 : 0 }}
           resizeMode={videoFill ? ResizeMode.COVER : ResizeMode.CONTAIN}
           shouldPlay={introN <= 0 && preSeanceConfirmed}
           rate={playbackRate}
@@ -1417,7 +1469,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
                   bumpTimer={bumpTimer}
                   onPress={async () => {
                     const pos = Math.max(0, (status.positionMillis || 0) - 10000);
-                    await videoRef.current?.setPositionAsync(pos);
+                    await seekTo(pos);
                   }}
                 />
                 <Pressable
@@ -1449,7 +1501,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
                   bumpTimer={bumpTimer}
                   onPress={async () => {
                     const pos = Math.min(status.durationMillis || 0, (status.positionMillis || 0) + 10000);
-                    await videoRef.current?.setPositionAsync(pos);
+                    await seekTo(pos);
                   }}
                 />
               </View>

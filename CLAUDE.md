@@ -186,6 +186,15 @@ rien n'est compté (ni Santé, ni minutes, ni effort, ni « séance faite »).
 Le fichier Bunny dure 3'40 : le lecteur coupe à 1'45 (`MATERIEL_END_SEC`,
 prop `endAtSec` de VideoPlayer) ; remettre à 0 si le fichier est remplacé.
 
+Début de lecture par vidéo (07.12.2026) : `video_assets.start_sec` (migration
+20261207103500, lisible par le client) = secondes à sauter au début du fichier
+(logo d'intro des anciens montages de Maëlle, Yvan n'en veut plus : Sabrina doit
+apparaître dès la fin du 3, 2, 1). `getVideoStartSec` (catalogVisibility.js),
+appliqué dans VideoPlayer : statut réécrit comme pour `endAtSec`, tout seek passe
+par `seekTo`. Les nouvelles vidéos sont montées sans logo (start_sec = 0).
+Montage : les originaux sont dans `~/Downloads/Fluidbody-Videos/<pilier>/`, Claude
+coupe début et fin sans recompresser l'image (ffmpeg `-c:v copy`) et remonte le son.
+
 Publier une vidéo sur une séance existante (22.11.2026) :
 `node scripts/publier-video.js p6_5 <GUID Bunny> [--push]` vérifie la séance,
 contrôle la vidéo chez Bunny si `BUNNY_KEY` est défini, écrit la migration, et
