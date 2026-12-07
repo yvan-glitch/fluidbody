@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTopRightReserve } from '../hooks/useLayout';
 import { View, Text, TouchableOpacity, Pressable, Animated, Dimensions, StyleSheet, AppState, Alert, Platform, PanResponder, Easing } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Video, ResizeMode, Audio } from 'expo-av';
@@ -279,6 +280,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
   // droite (anneau de calories, boutons du haut, commandes du bas) se décalent
   // d'autant pour ne JAMAIS passer sous cette colonne.
   const _vpIns = useSafeAreaInsets();
+  const _vpTopRight = useTopRightReserve(); // coin haut droit du Duo déplié en paysage
   const tr = T[lang] || T['fr'];
 
   // showHeartRate / userBirthDate peuvent venir en prop (override pour tests)
@@ -1439,7 +1441,7 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
             </View>
 
             {/* Top-right : volume slider + speaker */}
-            <View pointerEvents="box-none" style={{ position: 'absolute', top: 56, right: 16 + _vpIns.right, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View pointerEvents="box-none" style={{ position: 'absolute', top: 56, right: 16 + _vpTopRight, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Pressable
                 onPress={async (e) => {
                   bumpTimer();

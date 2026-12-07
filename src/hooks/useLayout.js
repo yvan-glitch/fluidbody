@@ -18,7 +18,7 @@
 // portrait. On suit la même logique : `navRail`.
 
 import { useMemo } from 'react';
-import { useWindowDimensions } from 'react-native';
+import { useWindowDimensions, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const REGULAR_WIDTH = 600;      // seuil « regular » horizontal
@@ -76,4 +76,24 @@ export default function useLayout() {
   const insets = useSafeAreaInsets();
   const side = insets.right;
   return useMemo(function() { return computeLayout(width, height, side); }, [width, height, side]);
+}
+
+// Coin haut droit réservé au système (07.12.2026, capture d'Yvan sur le vrai
+// Duo). Duo DÉPLIÉ en paysage : iOS dessine l'heure, le Wi-Fi et la batterie
+// dans le coin haut droit SANS le déclarer dans la marge de sécurité (inset
+// droit = 0), donc tout bouton ancré en haut à droite passait dessous. Ce hook
+// renvoie la largeur à laisser libre pour un élément placé en HAUT à droite :
+// la marge système quand elle existe, sinon une réserve fixe sur grand écran
+// iPhone en paysage. iPad et Apple TV ne sont pas concernés.
+export const TOP_RIGHT_RESERVE = 92;
+export function topRightReserve(width, height, insetRight) {
+  if (insetRight >= RAIL_MIN_INSET) return insetRight;
+  const duoLandscape = Platform.OS === 'ios' && !Platform.isPad && !Platform.isTV
+    && width >= REGULAR_WIDTH && width > height;
+  return duoLandscape ? TOP_RIGHT_RESERVE : (insetRight || 0);
+}
+export function useTopRightReserve() {
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  return topRightReserve(width, height, insets.right);
 }

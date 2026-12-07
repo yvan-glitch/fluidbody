@@ -23,6 +23,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTopRightReserve } from '../hooks/useLayout';
 import Svg, { Defs, RadialGradient, Stop, Circle } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import LivingBackground from './LivingBackground';
@@ -116,6 +117,7 @@ export default function BreathingCheckIn({ visible, onClose, lang, pattern }) {
   // iPhone Duo : la barre du haut évite la colonne de l'heure (à droite quand
   // l'appareil est fermé ou en paysage), sinon le bouton « Passer » passe dessous.
   const _brIns = useSafeAreaInsets();
+  const _brTopRight = useTopRightReserve();
   const tr = T[lang] || T.fr;
   const pat = pattern || DEFAULT_PATTERN;
   const totalSec = useMemo(() => (pat.inhale + pat.holdIn + pat.exhale + pat.holdOut) * CYCLES, [pat]);
@@ -247,7 +249,7 @@ export default function BreathingCheckIn({ visible, onClose, lang, pattern }) {
         ) : null}
 
         {/* Top bar */}
-        <View style={[styles.topBar, { paddingLeft: 24 + _brIns.left, paddingRight: 24 + _brIns.right }]}>
+        <View style={[styles.topBar, { paddingLeft: 24 + _brIns.left, paddingRight: 24 + _brTopRight }]}>
           <Text style={styles.title}>{tr.breath_title || 'Respiration du jour'}</Text>
           <Pressable onPress={handleSkip} hitSlop={12} style={styles.skipBtn}>
             <Text style={styles.skipText}>{tr.breath_skip || 'Passer'}</Text>

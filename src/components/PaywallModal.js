@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTopRightReserve } from '../hooks/useLayout';
 import { View, Text, ScrollView, Modal, Alert, useWindowDimensions, Linking, StyleSheet, Animated, TouchableOpacity, Platform } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -246,6 +247,7 @@ export default function PaywallModal({ visible, onClose, lang, packagesByProduct
   // iPhone Duo : dimensions en direct (pliage, rotation, Split View).
   const { width: SW, height: SH } = useWindowDimensions();
   const _pwIns = useSafeAreaInsets(); // Duo : le bouton fermer évite la colonne de l'heure
+  const _pwTopRight = useTopRightReserve();
   // FIX rules-of-hooks (2026-07-23) : hooks avant tout early-return.
   const theme = useTheme().theme;
   const [selected, setSelected] = useState('yearly');
@@ -483,7 +485,7 @@ export default function PaywallModal({ visible, onClose, lang, packagesByProduct
               onPress={onClose}
               accessibilityLabel="Fermer le paywall"
               accessibilityRole="button"
-              style={{ position: 'absolute', top: 56, right: 20 + _pwIns.right }}
+              style={{ position: 'absolute', top: 56, right: 20 + _pwTopRight }}
             >
               <GlassView
                 intensity={70}
