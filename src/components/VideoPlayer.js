@@ -1241,11 +1241,12 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
             </View>
           )}
         </View>
-        {/* Anneaux top-right : seulement avec des kcal réelles (Phase 3,
+        {/* Anneaux en bas à droite de la vidéo (demande d'Yvan, 07.12.2026 ;
+            avant : en haut à droite) : seulement avec des kcal réelles (Phase 3,
             Apple Watch). Rouge = kcal actives / objectif Bouger, lime =
             progression de la séance. */}
         {liveData.activeKcal != null && liveData.activeKcal > 0 && !showControls && (
-          <View pointerEvents="none" style={{ position: 'absolute', top: 50, right: 16, zIndex: 210 }}>
+          <View pointerEvents="none" style={{ position: 'absolute', bottom: 28, right: 16, zIndex: 210 }}>
             <GlassView intensity={70} tint="dark" forceDark borderRadius={18} highlight bevel elevated contentStyle={{ padding: 9, alignItems: 'center', justifyContent: 'center' }}>
               <Svg width={56} height={56} viewBox="0 0 44 44">
                 <Circle cx="22" cy="22" r="19" stroke="rgba(255,59,48,0.3)" strokeWidth={3.5} fill="none" />
