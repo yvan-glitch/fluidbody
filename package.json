@@ -9,7 +9,7 @@
     "web": "expo start --web",
     "lint": "eslint App.js src",
     "test": "jest",
-    "postinstall": "node scripts/patch-quick-base64-tvos.js"
+    "postinstall": "node scripts/patch-quick-base64-tvos.js && node scripts/patch-screen-orientation-deadlock.js"
   },
   "jest": {
     "preset": "jest-expo",

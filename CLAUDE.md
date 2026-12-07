@@ -192,6 +192,15 @@ lecture (seul un vrai DRM FairPlay ferait mieux — hors scope). NB :
 `scripts/patch-quick-base64-tvos.js` (postinstall) sinon `pod install`
 de la cible TV échoue.
 
+## Interblocage expo-screen-orientation (07.12.2026)
+
+App figée puis tuée (0x8BADF00D) sur l'iPhone Duo, build 149 : deux changements
+d'orientation rapprochés (plier, déplier, tourner) bloquent le fil principal et
+la file `expo.screenorientationregistry` l'un sur l'autre. Correctif natif par
+`scripts/patch-screen-orientation-deadlock.js` (postinstall) : demande un BUILD,
+un OTA ne suffit pas. Détail dans l'en-tête du script. À retirer quand la lib
+est corrigée en amont.
+
 ## Metro Config
 
 `metro.config.js` adds Node.js polyfills (`node-libs-react-native`) for Supabase compatibility, with mock `net`/`tls`.
