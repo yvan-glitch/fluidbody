@@ -31,6 +31,9 @@ export default function useWatchLiveData(opts) {
 
   const [live, setLive] = useState({ heartRate: null, activeKcal: null, lastAt: 0, phase: 'idle' });
   const activeRef = useRef(false);
+  // Diagnostic (07.12.2026) : état de la liaison au moment du lancement et
+  // réponse du lancement, affichés dans le lecteur sur le canal de test.
+  const diagRef = useRef({ st: null, res: null, at: 0 });
   const gotDataRef = useRef(false);
   const [isActive, setIsActive] = useState(false);
 
@@ -69,11 +72,13 @@ export default function useWatchLiveData(opts) {
   function start(title) {
     if (!enabled || activeRef.current) return false;
     const st = getWatchStatus();
+    diagRef.current = { st: st, res: null, at: Date.now() };
     if (!st.paired || !st.installed) return false;
     activeRef.current = true;
     gotDataRef.current = false;
     setIsActive(true);
     startWatchWorkout(title).then(function (r) {
+      diagRef.current = Object.assign({}, diagRef.current, { res: r || null });
       if (r && r.launched === false && r.error === 'no_watch') {
         activeRef.current = false;
         setIsActive(false);
@@ -116,5 +121,6 @@ export default function useWatchLiveData(opts) {
     // second (doublon dans les anneaux).
     usedWatch: function () { return activeRef.current && gotDataRef.current; },
     isActiveNow: function () { return activeRef.current; },
+    diag: function () { return Object.assign({ enabled: enabled, gotData: gotDataRef.current }, diagRef.current); },
   };
 }
