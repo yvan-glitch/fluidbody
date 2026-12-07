@@ -83,3 +83,14 @@ eas-last-builds.json
 
 # Planches de choix des vignettes (scripts/planche-vignettes.js)
 planches/
+
+# Chantier iPhone Duo : journaux de build et de crash locaux
+build-duo.log
+launch-duo.log
+crash-duo.ips
+
+# Projets natifs rangés par scripts/tv-sim.sh et duo-sim.sh
+/ios-duo
+/ios-tv
+build-tv.log
+prebuild-tv.log
