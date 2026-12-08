@@ -274,10 +274,6 @@ function VideoPlayPauseIcon({ playing, size = 36 }) {
 // `isInfo` (14.11.2026) : vidéo d'information hors catalogue (ex. « Le
 // matériel »). Ce n'est pas une séance : ni fréquence cardiaque, ni
 // entraînement Santé, ni minutes d'exercice, ni évaluation d'effort.
-// Canal de mise à jour : « duo-test » = build TestFlight de test (diagnostics visibles).
-let IS_TEST_CHANNEL = false;
-try { const _U = require('expo-updates'); IS_TEST_CHANNEL = !!(_U && _U.channel === 'duo-test'); } catch (e) { IS_TEST_CHANNEL = false; }
-
 export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang, seanceIndex, isDemo, onDemoLimit, saveHealthKitWorkout, userBirthDate, showHeartRate, isInfo, endAtSec }) {
   // iPhone Duo (06.12.2026) : sur l'écran externe et en paysage, iOS réserve une
   // colonne à droite pour l'heure et le Wi-Fi. Les éléments du lecteur ancrés à
@@ -1295,17 +1291,6 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
               )}
             </GlassView>
           </Pressable>
-          {IS_TEST_CHANNEL && !IS_TV && liveData.heartRate == null && (function () {
-            // Diagnostic montre, canal de test uniquement (07.12.2026) : dit
-            // pourquoi il n'y a ni battements ni anneaux. À retirer ensuite.
-            let d = {};
-            try { d = watch.diag ? watch.diag() : {}; } catch (e) { d = {}; }
-            const st = d.st || {};
-            const yn = function (v) { return v === true ? 'oui' : v === false ? 'non' : '?'; };
-            const res = d.res ? (d.res.launched ? 'ok' : 'refusé' + (d.res.error ? ' (' + String(d.res.error).slice(0, 60) + ')' : '')) : (d.at ? 'en attente' : 'pas tenté');
-            const line = 'Montre · activée ' + yn(hrEnabled) + ' · module ' + yn(d.enabled) + ' · jumelée ' + yn(st.paired) + ' · app montre ' + yn(st.installed) + ' · joignable ' + yn(st.reachable) + ' · lancement ' + res + ' · données ' + yn(d.gotData);
-            return <Text style={{ marginTop: 6, fontSize: 11, lineHeight: 15, color: 'rgba(255,255,255,0.85)', backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 8, overflow: 'hidden' }}>{line}</Text>;
-          })()}
           {showWatchPill && (
             <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginTop: 8, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
               <TouchableOpacity
