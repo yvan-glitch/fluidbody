@@ -1327,13 +1327,13 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text maxFontSizeMultiplier={1.4} style={{ fontSize: 27, fontWeight: '700', color: '#ffffff', fontVariant: ['tabular-nums'], letterSpacing: -0.5 }}>{timerDisplay}</Text>
-                {/* Petit anneau du temps : jaune et un peu plus grand, comme dans
-                    Fitness+ (08.12.2026). Avant : lime, 17 px. */}
+                {/* Petit anneau du temps : lime fluo (choix d'Yvan, 08.12.2026 : pas le
+                    jaune de Fitness+), un peu agrandi (22 px au lieu de 17). */}
                 <Svg width={22} height={22} viewBox="0 0 20 20">
-                  <Circle cx="10" cy="10" r="8" stroke="rgba(255,214,10,0.25)" strokeWidth={3} fill="none" />
+                  <Circle cx="10" cy="10" r="8" stroke="rgba(174,239,77,0.25)" strokeWidth={3} fill="none" />
                   <Circle
                     cx="10" cy="10" r="8"
-                    stroke="#FFD60A" strokeWidth={3} fill="none" strokeLinecap="round"
+                    stroke="#AEEF4D" strokeWidth={3} fill="none" strokeLinecap="round"
                     strokeDasharray={2 * Math.PI * 8}
                     strokeDashoffset={2 * Math.PI * 8 * (1 - timerProgress)}
                     transform="rotate(-90 10 10)"
