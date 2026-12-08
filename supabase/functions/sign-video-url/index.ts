@@ -78,6 +78,39 @@ async function signBunnyUrl(
   };
 }
 
+// Flux HLS (08.12.2026) : jeton « dossier ». Le flux adaptatif (jusqu'au
+// 1080p) est fait d'une playlist maître, de sous-playlists et de centaines de
+// segments : un jeton valable pour un seul chemin ne suffit pas. Bunny accepte
+// un jeton placé DANS le chemin et valable pour tout le dossier de la vidéo
+// (`token_path`), que le lecteur hérite tout seul pour chaque fichier.
+// Format HMAC-SHA256 de la doc Bunny (Advanced Token Authentication), vérifié
+// le 08.12.2026 sur la pull zone avec scripts/test-jeton-hls.js :
+//   jeton = "HS256-" + Base64URL(HMAC-SHA256(clé, dossier + expires + "token_path=" + dossier))
+//   URL   = https://hôte/bcdn_token=<jeton>&expires=<ts>&token_path=<dossier encodé>/<guid>/playlist.m3u8
+async function signBunnyDirectoryUrl(
+  host: string,
+  dir: string,
+  file: string,
+  tokenKey: string,
+  ttlSeconds: number,
+): Promise<{ url: string; expires: number }> {
+  const expires = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(tokenKey),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const mac = await crypto.subtle.sign("HMAC", key, enc.encode(dir + expires + "token_path=" + dir));
+  const token = "HS256-" + b64UrlSafeNoPad(new Uint8Array(mac));
+  return {
+    url: `https://${host}/bcdn_token=${token}&expires=${expires}&token_path=${encodeURIComponent(dir)}${dir}${file}`,
+    expires,
+  };
+}
+
 type Quality = "eco" | "standard" | "hd";
 
 // Variant Bunny par qualité — actuellement seul "standard" (720p) est
@@ -239,6 +272,18 @@ Deno.serve(async (req) => {
   }
 
   if (!entitled && !isFreeSeance) return json({ error: "not-subscribed" }, 403);
+
+  if (kind === "hls") {
+    const guid = String(asset.bunny_path).replace(/^\/+|\/+$/g, "");
+    const signedDir = await signBunnyDirectoryUrl(
+      BUNNY_PULL_ZONE_HOST,
+      `/${guid}/`,
+      "playlist.m3u8",
+      BUNNY_TOKEN_KEY,
+      SIGNED_URL_TTL_SECONDS,
+    );
+    return json({ url: signedDir.url, expires: signedDir.expires, kind });
+  }
 
   const path = pathForKind(asset.bunny_path, kind, lang, quality);
   const signed = await signBunnyUrl(
