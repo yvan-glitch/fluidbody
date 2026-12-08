@@ -84,6 +84,30 @@ final class WorkoutManager: NSObject, ObservableObject {
     func resume() { if session?.state == .paused { session?.resume() } }
     func togglePause() { phase == .running ? pause() : resume() }
 
+    /// Fin demandée DEPUIS LA MONTRE (bouton « Terminer », 08.12.2026).
+    /// Avant, seule l'app iPhone pouvait terminer : si elle était fermée ou
+    /// hors de portée, la montre restait bloquée sur la séance en pause.
+    /// Moins d'une minute : on abandonne sans rien enregistrer ; au-delà, la
+    /// séance est enregistrée dans Santé.
+    func endFromWatch() {
+        if elapsed >= 60 { end() } else { cancel() }
+    }
+
+    /// Filet de sécurité : une séance laissée en pause 15 minutes se termine
+    /// toute seule (même règle), pour ne jamais garder la montre bloquée.
+    private var pauseToken = 0
+    private func armPauseTimeout() {
+        pauseToken += 1
+        let token = pauseToken
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15 * 60) { [weak self] in
+            guard let self, self.pauseToken == token, self.phase == .paused else { return }
+            self.endFromWatch()
+        }
+    }
+    private func disarmPauseTimeout() {
+        pauseToken += 1
+    }
+
     /// Termine et ENREGISTRE la séance dans Santé.
     func end() {
         guard let session, let builder else { return }
@@ -128,6 +152,7 @@ final class WorkoutManager: NSObject, ObservableObject {
     }
 
     private func reset() {
+        disarmPauseTimeout()
         session = nil
         builder = nil
         phase = .ended
@@ -174,8 +199,8 @@ extension WorkoutManager: HKWorkoutSessionDelegate {
                                     date: Date) {
         Task { @MainActor in
             switch toState {
-            case .running: self.phase = .running
-            case .paused: self.phase = .paused
+            case .running: self.phase = .running; self.disarmPauseTimeout()
+            case .paused: self.phase = .paused; self.armPauseTimeout()
             default: return
             }
             self.sendState()

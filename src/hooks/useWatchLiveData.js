@@ -32,6 +32,7 @@ export default function useWatchLiveData(opts) {
   const [live, setLive] = useState({ heartRate: null, activeKcal: null, lastAt: 0, phase: 'idle' });
   const activeRef = useRef(false);
   const gotDataRef = useRef(false);
+  const watchSavedRef = useRef(false);
   const [isActive, setIsActive] = useState(false);
 
   useEffect(function () {
@@ -56,6 +57,9 @@ export default function useWatchLiveData(opts) {
         setLive(function (prev) { return Object.assign({}, prev, { phase: msg.phase, lastAt: Date.now() }); });
         try { if (onRemotePhaseRef.current) onRemotePhaseRef.current(msg.phase); } catch (e) {}
       } else if (msg.type === 'ended') {
+        // Séance terminée depuis la montre et enregistrée par elle : l'iPhone
+        // ne doit pas créer un second entraînement à la fin de la vidéo.
+        if (msg.saved === true && gotDataRef.current) watchSavedRef.current = true;
         activeRef.current = false;
         setIsActive(false);
         setLive(function (prev) { return Object.assign({}, prev, { phase: 'ended' }); });
@@ -72,6 +76,7 @@ export default function useWatchLiveData(opts) {
     if (!st.paired || !st.installed) return false;
     activeRef.current = true;
     gotDataRef.current = false;
+    watchSavedRef.current = false;
     setIsActive(true);
     startWatchWorkout(title).then(function (r) {
       if (r && r.launched === false && r.error === 'no_watch') {
@@ -114,7 +119,7 @@ export default function useWatchLiveData(opts) {
     // La montre a-t-elle réellement suivi la séance ? Si oui, c'est ELLE qui
     // enregistre l'entraînement dans Santé : l'iPhone ne doit pas en créer un
     // second (doublon dans les anneaux).
-    usedWatch: function () { return activeRef.current && gotDataRef.current; },
+    usedWatch: function () { return (activeRef.current && gotDataRef.current) || watchSavedRef.current; },
     isActiveNow: function () { return activeRef.current; },
   };
 }

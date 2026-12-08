@@ -2,6 +2,7 @@
 //  FLUIDBODY+ Watch (Phase 3, 07.10.2026)
 //
 //  Écran simple : fréquence cardiaque, kcal actives, temps, bouton pause.
+//  En pause : « Reprendre » et « Terminer » (sortie possible sans l'iPhone).
 //  Au repos : invitation à lancer une séance depuis l'iPhone.
 //  Couleurs de l'app : océan + lime. Accessibilité : chaque valeur a un
 //  libellé VoiceOver, Dynamic Type géré par les styles de police système.
@@ -71,10 +72,13 @@ struct WorkoutView: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel(manager.heartRate > 0 ? "Fréquence cardiaque \(Int(manager.heartRate.rounded())) battements par minute" : "Fréquence cardiaque en attente")
 
-            Text("\(Int(manager.activeCalories.rounded())) KCAL")
-                .font(.system(.headline, design: .rounded).monospacedDigit())
-                .foregroundStyle(Color(red: 1, green: 0.23, blue: 0.19))
-                .accessibilityLabel("\(Int(manager.activeCalories.rounded())) kilocalories actives")
+            // En pause, la ligne des kcal laisse sa place au bouton « Terminer ».
+            if manager.phase == .running {
+                Text("\(Int(manager.activeCalories.rounded())) KCAL")
+                    .font(.system(.headline, design: .rounded).monospacedDigit())
+                    .foregroundStyle(Color(red: 1, green: 0.23, blue: 0.19))
+                    .accessibilityLabel("\(Int(manager.activeCalories.rounded())) kilocalories actives")
+            }
 
             Spacer(minLength: 2)
 
@@ -87,6 +91,20 @@ struct WorkoutView: View {
             }
             .tint(manager.phase == .running ? .white.opacity(0.25) : lime)
             .buttonStyle(.borderedProminent)
+
+            // Sortie depuis la montre (08.12.2026) : sans ce bouton, on ne
+            // pouvait quitter la séance que depuis l'iPhone.
+            if manager.phase == .paused {
+                Button(role: .destructive) {
+                    manager.endFromWatch()
+                } label: {
+                    Label("Terminer", systemImage: "xmark")
+                        .frame(maxWidth: .infinity)
+                }
+                .tint(Color(red: 1, green: 0.23, blue: 0.19))
+                .buttonStyle(.bordered)
+                .accessibilityHint("Termine la séance sur la montre")
+            }
         }
         .padding(.horizontal, 6)
         .opacity(manager.phase == .paused ? 0.75 : 1)
