@@ -1715,16 +1715,19 @@ export const PILIER_IMAGES = {
   // Les photos Sabrina restent utilisées par les VARIANTES de séances
   // (PILIER_IMAGE_VARIANTS ci-dessous).
   p2: require("../../assets/piliers/dos.jpg"),
-  p3: require("../../assets/piliers/mobilite.jpg"),
+  // p3 et p7 (08.12.2026) : images de Sabrina tirées des vidéos p3_16 (794 s)
+  // et p7_7 (189 s) avec scripts/tirer-images.js, 1500x1000. Les photos de
+  // stock étaient trop petites pour le Duo. Golf, Ménopause, Office : inchangés
+  // à la demande d'Yvan.
+  p3: require("../../assets/piliers/mobilite_sabrina.jpg"),
   p4: require("../../assets/piliers/posture.jpg"),
   p5: require("../../assets/piliers/eldoa.jpg"),
   p6: require("../../assets/piliers/golf.jpg"),
-  p7: require("../../assets/piliers/mat_pilates.jpg"),
+  p7: require("../../assets/piliers/mat_pilates_sabrina.jpg"),
   p8: require("../../assets/piliers/office.jpg"),
   p9: require("../../assets/piliers/menopause.jpg"),
-  // p10 Wall Pilates : PROVISOIRE, photo de Sabrina en attendant une vraie
-  // photo au mur (à fournir après le tournage).
-  p10: require("../../assets/coach/sabrina_4.jpg"),
+  // p10 Wall Pilates : image tirée de la vidéo p10_1 à 135 s (08.12.2026).
+  p10: require("../../assets/piliers/wall_pilates.jpg"),
   // p11 Chair Pilates : PROVISOIRE aussi, en attendant une photo à la chaise.
   p11: require("../../assets/coach/sabrina_10.jpg"),
   sdj: require("../../assets/piliers/seance_du_jour.jpg"),
