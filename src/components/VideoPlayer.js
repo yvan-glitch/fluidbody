@@ -15,6 +15,8 @@ import { VideoPlaceholderMeduse } from './Meduse';
 import Skeleton from './Skeleton';
 import LiquidGlassCapsule from './LiquidGlassCapsule';
 import { Icon } from './Icons';
+import SFIcon, { HAS_SF } from './SFIcon';
+import SeanceIntro from './SeanceIntro';
 // (HeartRatePill remplacée le 25/07 par la ligne BPM du HUD façon Watch —
 // composant conservé dans src/components/ si besoin ailleurs.)
 
@@ -232,6 +234,10 @@ function VideoSkip10Icon({ reverse, onPress, bumpTimer }) {
           justifyContent: 'center',
         }}
       >
+        {HAS_SF ? (
+          <SFIcon name={reverse ? 'gobackward.10' : 'goforward.10'} size={IS_TV ? 48 : 28} weight="medium" />
+        ) : (
+        <>
         <Svg width={SIZE} height={SIZE} viewBox="0 0 24 24" fill="none" style={{ position: 'absolute' }}>
           {reverse ? (
             <>
@@ -246,14 +252,17 @@ function VideoSkip10Icon({ reverse, onPress, bumpTimer }) {
           )}
         </Svg>
         <Text style={{ fontSize: LABEL, fontWeight: '800', color: '#fff', letterSpacing: -0.3, marginTop: IS_TV ? 4 : 1 }}>10</Text>
+        </>
+        )}
       </GlassView>
     </Pressable>
   );
 }
 
 /** Icônes lecture / pause vectorielles (style apps vidéo récentes). */
-function VideoPlayPauseIcon({ playing, size = 36 }) {
-  const c = '#fff';
+function VideoPlayPauseIcon({ playing, size = 36, color }) {
+  const c = color || '#fff';
+  if (HAS_SF) return <SFIcon name={playing ? 'pause.fill' : 'play.fill'} size={size} color={c} weight="bold" />;
   if (playing) {
     return (
       <Svg width={size} height={size} viewBox="0 0 40 40" accessibilityLabel="Pause">
@@ -979,12 +988,17 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
   // vidéo (cf. shouldPlay={introN <= 0}) pour que la séance démarre pile à 0.
   // Sauté pour les contenus théoriques (Comprendre / Ressentir).
   const [introN, setIntroN] = useState(isTheory ? 0 : 3);
+  // Bouton vert de départ (08.12.2026, façon Fitness+) : la séance n'est plus
+  // lancée toute seule, le 3·2·1 part quand on touche le bouton. Pas sur
+  // Apple TV (télécommande), ni pour la théorie, ni sans vraie vidéo.
+  const [userStarted, setUserStarted] = useState(isTheory || IS_TV || !hasRealVideo);
   useEffect(function() {
     if (!preSeanceConfirmed) return;
+    if (!userStarted) return;
     if (introN <= 0) return;
     const t = setTimeout(function() { setIntroN(function(n) { return n - 1; }); }, 900);
     return function() { clearTimeout(t); };
-  }, [introN, preSeanceConfirmed]);
+  }, [introN, preSeanceConfirmed, userStarted]);
 
   // Pastille montre : n'apparaît qu'après un délai sans aucune donnée réelle.
   useEffect(function() {
@@ -1258,7 +1272,22 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
       )}
 
       {/* Compte à rebours d'intro façon FitOn — retient la vidéo jusqu'à 0 */}
-      {introN > 0 ? (
+      {!userStarted && preSeanceConfirmed && !videoLoadFailed ? (
+        <SeanceIntro
+          titre={titre}
+          duree={duree}
+          etape={etape}
+          pilier={pilier}
+          seanceIndex={seanceIndex}
+          lang={lang}
+          isInfo={isInfo}
+          insets={_vpIns}
+          topRightReserve={_vpTopRight}
+          onStart={function() { setUserStarted(true); }}
+          onClose={function() { void handleCloseVideo(); }}
+        />
+      ) : null}
+      {introN > 0 && userStarted ? (
         <View pointerEvents="auto" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 320, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,8,16,0.85)' }}>
           <Text style={{ fontSize: 13, fontWeight: '600', letterSpacing: 2, textTransform: 'uppercase', color: 'rgba(255,255,255,0.65)', marginBottom: 12 }}>{tr.video_get_ready || 'Prépare-toi'}</Text>
           <Text style={{ fontSize: 112, fontWeight: '800', color: '#AEEF4D', fontVariant: ['tabular-nums'], textShadowColor: 'rgba(0,0,0,0.4)', textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 18 }}>{introN}</Text>
@@ -1298,11 +1327,13 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text maxFontSizeMultiplier={1.4} style={{ fontSize: 27, fontWeight: '700', color: '#ffffff', fontVariant: ['tabular-nums'], letterSpacing: -0.5 }}>{timerDisplay}</Text>
-                <Svg width={17} height={17} viewBox="0 0 20 20">
-                  <Circle cx="10" cy="10" r="8" stroke="rgba(174,239,77,0.25)" strokeWidth={3} fill="none" />
+                {/* Petit anneau du temps : jaune et un peu plus grand, comme dans
+                    Fitness+ (08.12.2026). Avant : lime, 17 px. */}
+                <Svg width={22} height={22} viewBox="0 0 20 20">
+                  <Circle cx="10" cy="10" r="8" stroke="rgba(255,214,10,0.25)" strokeWidth={3} fill="none" />
                   <Circle
                     cx="10" cy="10" r="8"
-                    stroke="#AEEF4D" strokeWidth={3} fill="none" strokeLinecap="round"
+                    stroke="#FFD60A" strokeWidth={3} fill="none" strokeLinecap="round"
                     strokeDasharray={2 * Math.PI * 8}
                     strokeDashoffset={2 * Math.PI * 8 * (1 - timerProgress)}
                     transform="rotate(-90 10 10)"
@@ -1345,12 +1376,15 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
             </View>
           )}
         </View>
-        {/* Anneaux en bas à droite de la vidéo (demande d'Yvan, 07.12.2026 ;
-            avant : en haut à droite) : seulement avec des kcal réelles (Phase 3,
+        {/* Anneaux en HAUT à droite, à la hauteur du minuteur de gauche (demande
+            d'Yvan, 08.12.2026 ; le 07.12 ils étaient passés en bas à droite). La
+            Sur le Duo ouvert en paysage (_vpTopRight > 0), ils vont dans la colonne
+            de droite, SOUS l'heure et le Wi-Fi (top 150) : dans Fitness+ ils
+            chevauchent le Wi-Fi, Yvan ne veut pas de ça. seulement avec des kcal réelles (Phase 3,
             Apple Watch). Rouge = kcal actives / objectif Bouger, lime =
             progression de la séance. */}
         {liveData.activeKcal != null && liveData.activeKcal > 0 && !showControls && (
-          <View pointerEvents="none" style={{ position: 'absolute', bottom: (VP_SPLIT ? vpHalf : 0) + Math.max(_vpIns.bottom, 12) + 14, right: 16 + _vpIns.right, zIndex: 210 }}>
+          <View pointerEvents="none" style={_vpTopRight > 0 ? { position: 'absolute', top: 150, right: 9 + _vpIns.right, zIndex: 210 } : { position: 'absolute', top: 50, right: 16 + _vpIns.right, zIndex: 210 }}>
             <GlassView intensity={70} tint="dark" forceDark borderRadius={18} highlight bevel elevated contentStyle={{ padding: 9, alignItems: 'center', justifyContent: 'center' }}>
               <Svg width={56} height={56} viewBox="0 0 44 44">
                 <Circle cx="22" cy="22" r="19" stroke="rgba(255,59,48,0.3)" strokeWidth={3.5} fill="none" />
@@ -1457,23 +1491,19 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
         <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFillObject, { opacity: controlsOpacity }]}>
           <Pressable style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.5)' }]} onPress={() => handleScreenTap(hideControls)} android_ripple={null} />
           <View pointerEvents="box-none" style={StyleSheet.absoluteFillObject}>
-            {/* Top-left : X + PiP/fullscreen — capsule Liquid Glass */}
-            <View pointerEvents="box-none" style={{ position: 'absolute', top: 50, left: 16 }}>
-              <LiquidGlassCapsule tint="light" paddingH={10} paddingV={6} gap={12}>
-                <TouchableOpacity onPress={() => { void handleCloseVideo(); }} hitSlop={10} {...tvFocusProps(true)} style={{ width: IS_TV ? 56 : 28, height: IS_TV ? 56 : 28, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name="close" size={IS_TV ? 28 : 18} color="#FFFFFF" strokeWidth={2} />
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => { bumpTimer(); }} hitSlop={10} style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' }}>
-                  <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
-                    <Path d="M3 7 a2 2 0 0 1 2 -2 H14 a2 2 0 0 1 2 2 V13 a2 2 0 0 1 -2 2 H10" stroke="#FFFFFF" strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                    <Path d="M9 11 H19 a2 2 0 0 1 2 2 V18 a2 2 0 0 1 -2 2 H9 a2 2 0 0 1 -2 -2 V13 a2 2 0 0 1 2 -2 Z" fill="#FFFFFF" />
-                  </Svg>
-                </TouchableOpacity>
-              </LiquidGlassCapsule>
+            {/* Top-left : X seul dans un rond de verre (façon Fitness+). L'ancien
+                bouton « mini-lecteur » ne faisait rien : retiré le 08.12.2026. */}
+            <View pointerEvents="box-none" style={{ position: 'absolute', top: 50, left: 16 + _vpIns.left }}>
+              <TouchableOpacity onPress={() => { void handleCloseVideo(); }} hitSlop={10} {...tvFocusProps(true)} accessibilityRole="button" accessibilityLabel={lang === 'en' ? 'Close' : 'Fermer'}>
+                <GlassView intensity={IS_TV ? 60 : 45} tint="dark" forceDark borderRadius={IS_TV ? 36 : 22} contentStyle={{ width: IS_TV ? 72 : 44, height: IS_TV ? 72 : 44, alignItems: 'center', justifyContent: 'center' }}>
+                  <SFIcon name="xmark" size={IS_TV ? 28 : 18} weight="semibold" fallback={<Icon name="close" size={IS_TV ? 28 : 18} color="#FFFFFF" strokeWidth={2} />} />
+                </GlassView>
+              </TouchableOpacity>
             </View>
 
             {/* Top-right : volume slider + speaker */}
-            <View pointerEvents="box-none" style={{ position: 'absolute', top: 56, right: 16 + _vpTopRight, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View pointerEvents="box-none" style={{ position: 'absolute', top: 50, right: 16 + _vpTopRight }}>
+              <GlassView intensity={45} tint="dark" forceDark borderRadius={22} contentStyle={{ height: 44, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Pressable
                 onPress={async (e) => {
                   bumpTimer();
@@ -1489,11 +1519,13 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
                   <View style={{ height: '100%', width: (volume * 100) + '%', backgroundColor: '#ffffff', borderRadius: 2.5 }} />
                 </View>
               </Pressable>
+              <SFIcon name="speaker.wave.2.fill" size={20} weight="medium" fallback={
               <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
                 <Path d="M3 10 v4 h3 l5 4 V6 L6 10 Z" fill="#fff" />
                 <Path d="M15 9 c1.5 1.5 1.5 4.5 0 6" stroke="#fff" strokeWidth={1.5} strokeLinecap="round" fill="none" />
                 <Path d="M18 6 c3 3 3 9 0 12" stroke="#fff" strokeWidth={1.5} strokeLinecap="round" fill="none" />
-              </Svg>
+              </Svg>} />
+              </GlassView>
             </View>
 
             {hasRealVideo && (
@@ -1520,15 +1552,15 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
                       tint="dark"
 
                       forceDark
-                      borderRadius={IS_TV ? 60 : 36}
+                      borderRadius={IS_TV ? 60 : 44}
                       contentStyle={{
-                        width: IS_TV ? 120 : 72,
-                        height: IS_TV ? 120 : 72,
+                        width: IS_TV ? 120 : 88,
+                        height: IS_TV ? 120 : 88,
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      <VideoPlayPauseIcon playing={!!status.isPlaying} size={IS_TV ? 54 : 32} />
+                      <VideoPlayPauseIcon playing={!!status.isPlaying} size={IS_TV ? 54 : 38} />
                     </GlassView>
                   </Animated.View>
                 </Pressable>
@@ -1545,28 +1577,37 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
 
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: 32, paddingLeft: 20 + _vpIns.left, paddingRight: 20 + _vpIns.right }} pointerEvents="box-none">
               {hasRealVideo && (
-                <View style={{ alignItems: 'flex-end', marginBottom: 10 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 10, gap: 12 }}>
+                  <View style={{ flex: 1 }} pointerEvents="none">
+                    {!VP_SPLIT && !IS_TV && pilier && pilier.label ? (
+                      <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.85)', letterSpacing: 0.3 }}>{pilier.label}</Text>
+                    ) : null}
+                    {!VP_SPLIT && !IS_TV && seance && seance[0] ? (
+                      <Text numberOfLines={1} style={{ fontSize: 22, fontWeight: '700', color: '#ffffff', letterSpacing: -0.4, marginTop: 1 }}>{seance[0]}</Text>
+                    ) : null}
+                  </View>
                   <TouchableOpacity onPress={cyclePlaybackRate} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Vitesse de lecture ${playbackRate}x`}>
                     <GlassView
                       intensity={45}
                       tint="dark"
 
                       forceDark
-                      borderRadius={16}
+                      borderRadius={22}
                       contentStyle={{
-                        width: 32,
-                        height: 32,
+                        width: 44,
+                        height: 44,
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
                       {playbackRate === 1.0 ? (
+                        HAS_SF ? <SFIcon name="speedometer" size={20} weight="medium" /> :
                         <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
                           <Path d="M12 3 a9 9 0 1 1 -6.4 2.6" stroke="#FFFFFF" strokeWidth={1.6} strokeLinecap="round" fill="none" />
                           <Path d="M12 12 L7 7" stroke="#FFFFFF" strokeWidth={1.6} strokeLinecap="round" fill="none" />
                         </Svg>
                       ) : (
-                        <Text style={{ fontSize: 10, fontWeight: '800', color: '#FFFFFF' }}>{playbackRate}x</Text>
+                        <Text style={{ fontSize: 13, fontWeight: '800', color: '#FFFFFF' }}>{playbackRate}x</Text>
                       )}
                     </GlassView>
                   </TouchableOpacity>
@@ -1597,14 +1638,14 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
                   tint="dark"
 
                   forceDark
-                  borderRadius={GLASS_RADII.button}
+                  borderRadius={IS_TV ? GLASS_RADII.button : 24}
                   style={{ marginBottom: IS_TV ? 28 : 16 }}
                   contentStyle={{
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: IS_TV ? 18 : 10,
-                    paddingHorizontal: IS_TV ? 24 : 12,
-                    paddingVertical: IS_TV ? 14 : 6,
+                    paddingHorizontal: IS_TV ? 24 : 18,
+                    paddingVertical: IS_TV ? 14 : 10,
                   }}
                 >
                   <Text style={{ fontSize: IS_TV ? 18 : 11, fontWeight: '500', color: '#ffffff', minWidth: IS_TV ? 70 : 44, fontVariant: ['tabular-nums'], letterSpacing: IS_TV ? 0.5 : 0 }}>{formatTimeCode(scrubRatio != null && status.durationMillis ? scrubRatio * status.durationMillis : status.positionMillis)}</Text>
