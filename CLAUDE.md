@@ -195,6 +195,16 @@ par `seekTo`. Les nouvelles vidéos sont montées sans logo (start_sec = 0).
 Montage : les originaux sont dans `~/Downloads/Fluidbody-Videos/<pilier>/`, Claude
 coupe début et fin sans recompresser l'image (ffmpeg `-c:v copy`) et remonte le son.
 
+Lecture adaptative HLS, jusqu'au 1080p (08.12.2026, branche iphone-duo, à
+valider sur le Duo avant la production) : Bunny a une version 1080p de toutes
+les vidéos (vérifié par sync-thumbnails). `sign-video-url` signe `kind: 'hls'`
+par jeton DOSSIER (HMAC-SHA256, `token_path`, jeton dans le chemin) ; format
+vérifié avec `scripts/test-jeton-hls.js`. VideoPlayer demande le HLS d'abord
+(`HLS_ENABLED`), repasse seul sur le MP4 720p si le flux ne se lit pas ou si la
+préférence de qualité est Éco ou Standard. Téléchargements hors ligne : MP4
+720p inchangé. Vignettes : `sync-thumbnails.js` tire l'image de la variante HLS
+la plus haute ; ne pas régénérer celle de p8_12 (Office), Yvan tient à la photo.
+
 Publier une vidéo sur une séance existante (22.11.2026) :
 `node scripts/publier-video.js p6_5 <GUID Bunny> [--push]` vérifie la séance,
 contrôle la vidéo chez Bunny si `BUNNY_KEY` est défini, écrit la migration, et

@@ -117,7 +117,9 @@ function videoResumeStorageKey(pilierKey, seanceIndex) {
 function normalizeUriForResume(uri) {
   if (!uri) return '';
   const q = uri.indexOf('?');
-  return q >= 0 ? uri.slice(0, q) : uri;
+  const base = q >= 0 ? uri.slice(0, q) : uri;
+  // Flux HLS : le jeton est dans le chemin (/bcdn_token=…/guid/playlist.m3u8).
+  return base.replace(/\/bcdn_token=[^/]+/, '');
 }
 
 async function saveVideoResume(pilierKey, seanceIndex, uri, positionMillis, durationMillis) {
@@ -274,6 +276,9 @@ function VideoPlayPauseIcon({ playing, size = 36 }) {
 // `isInfo` (14.11.2026) : vidéo d'information hors catalogue (ex. « Le
 // matériel »). Ce n'est pas une séance : ni fréquence cardiaque, ni
 // entraînement Santé, ni minutes d'exercice, ni évaluation d'effort.
+// Lecture adaptative HLS (jusqu'au 1080p). Interrupteur : false = MP4 720p partout.
+const HLS_ENABLED = true;
+
 export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang, seanceIndex, isDemo, onDemoLimit, saveHealthKitWorkout, userBirthDate, showHeartRate, isInfo, endAtSec }) {
   // iPhone Duo (06.12.2026) : sur l'écran externe et en paysage, iOS réserve une
   // colonne à droite pour l'heure et le Wi-Fi. Les éléments du lecteur ancrés à
@@ -336,6 +341,8 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
   // (expo-av peut spammer onPlaybackStatusUpdate avec l'erreur).
   const alertedOnceRef = useRef(false);
   const [videoResetKey, setVideoResetKey] = useState(0);
+  const hlsActiveRef = useRef(false); // l'URL en cours est le flux HLS
+  const hlsOffRef = useRef(false);    // HLS abandonné pour cette ouverture du lecteur
   const [titre, duree, etape, videoFlag] = seance;
   const isTheory = etape === 'Comprendre' || etape === 'Ressentir';
   // Pré-séance : on ne gate que les vraies séances de pratique (pas le
@@ -474,7 +481,23 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
         }
         // Étape 2 — fallback Bunny signé.
         trace.push('try Bunny');
-        const signed = await getSignedVideoUrl(sessionId, 'mp4');
+        // Lecture adaptative (08.12.2026) : on demande d'abord le flux HLS,
+        // qui monte jusqu'au 1080p selon l'écran et la connexion (toutes les
+        // vidéos l'ont chez Bunny). Qualité « Éco » ou « Standard » choisie
+        // dans les préférences, ou flux refusé une fois : MP4 720p, comme avant.
+        let signed = null;
+        const qPref = getCachedPref('streamQuality');
+        const wantHls = HLS_ENABLED && !hlsOffRef.current && qPref !== 'eco' && qPref !== 'standard';
+        hlsActiveRef.current = false;
+        if (wantHls) {
+          try {
+            signed = await getSignedVideoUrl(sessionId, 'hls');
+            if (signed && signed.indexOf('/bcdn_token=') === -1) signed = null; // serveur pas encore à jour
+            if (signed) hlsActiveRef.current = true;
+          } catch (e) { signed = null; }
+          trace.push('HLS=' + (signed ? 'ok' : 'non'));
+        }
+        if (!signed) signed = await getSignedVideoUrl(sessionId, 'mp4');
         trace.push('Bunny=' + (signed ? 'ok' : 'empty'));
         if (!cancelled) setUri(signed);
       } catch (err) {
@@ -737,6 +760,15 @@ export default function VideoPlayer({ seance, pilier, onClose, onComplete, lang,
     }
     lastStatusRef.current = s;
     statusRef.current = s;
+    if (!s.isLoaded && s.error && hlsActiveRef.current && !hlsOffRef.current) {
+      // Le flux HLS ne se lit pas : on repasse sans bruit sur le MP4 720p.
+      hlsOffRef.current = true;
+      hlsActiveRef.current = false;
+      breadcrumb('HLS fallback', { pilier: pilier?.key, seanceIndex, error: String(s.error) }, { category: 'video', level: 'warning' });
+      hasRestoredRef.current = false;
+      setVideoResetKey((k) => k + 1);
+      return;
+    }
     if (!s.isLoaded && s.error) {
       setStatus(s);
       syncKeepAwake(s);
